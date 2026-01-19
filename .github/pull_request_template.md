@@ -1,24 +1,50 @@
-# Descripción del Cambio
+## Descripción de los Cambios
 
-<!-- ¿Qué hace este PR? ¿Qué problema resuelve? -->
+<!-- Describe brevemente qué cambios introduce este PR -->
 
-# Tipo de Cambio
+## Tipo de Cambio
 
--   [ ] 🐛 Bug fix (corrección de error no disruptiva)
--   [ ] ✨ New feature (nueva funcionalidad no disruptiva)
--   [ ] 💥 Breaking change (arreglo o funcionalidad que rompe compatibilidad)
--   [ ] 📝 Documentación
+- [ ] 🐛 Bug fix (cambio que corrige un issue)
+- [ ] ✨ Nueva funcionalidad (cambio que agrega funcionalidad)
+- [ ] 💥 Breaking change (cambio que rompe compatibilidad)
+- [ ] 📝 Documentación
+- [ ] 🎨 Refactorización (sin cambios funcionales)
+- [ ] ⚡ Mejora de rendimiento
+- [ ] ✅ Tests
 
-# ¿Cómo se ha probado?
+## Checklist de Calidad
 
-<!-- Describe las pruebas realizadas para verificar tus cambios -->
+### Backend
+- [ ] El código pasa `./vendor/bin/pint --test`
+- [ ] El código pasa `./vendor/bin/phpstan analyse`
+- [ ] Los tests pasan `php artisan test`
+- [ ] Se agregaron tests para los nuevos cambios
+- [ ] Se actualizó la documentación si es necesario
 
--   [ ] Pruebas Unitarias
--   [ ] Pruebas Manuales (Local)
+### Frontend
+- [ ] El código pasa `npm run lint`
+- [ ] El build es exitoso `npm run build`
+- [ ] Los tests pasan `npm run test`
+- [ ] Se agregaron tests para los nuevos componentes
+- [ ] Se probó en diferentes navegadores (si aplica)
 
-# Checklist:
+## Testing
 
--   [ ] Mi código sigue el estilo de este proyecto.
--   [ ] He realizado una auto-revisión de mi código.
--   [ ] Mis cambios no generan nuevas advertencias.
--   [ ] He añadido pruebas que demuestran que mi arreglo es efectivo o que mi funcionalidad funciona.
+<!-- Describe cómo probaste los cambios -->
+
+- [ ] Tests unitarios
+- [ ] Tests de integración
+- [ ] Tests manuales
+
+## Screenshots (si aplica)
+
+<!-- Agrega capturas de pantalla si hay cambios visuales -->
+
+## Notas Adicionales
+
+<!-- Cualquier información adicional que los revisores deban saber -->
+
+## Issues Relacionados
+
+<!-- Menciona los issues que este PR resuelve -->
+Closes #
