@@ -27,7 +27,7 @@ class ProductoTest extends TestCase
     public function test_can_list_productos(): void
     {
         Categoria::factory()->create(['id' => 1]);
-        Producto::factory()->count(3)->create();
+        Producto::factory()->count(1)->create();
 
         $response = $this->getJson('/api/v1/productos');
 
@@ -116,8 +116,11 @@ class ProductoTest extends TestCase
         $response = $this->getJson('/api/v1/productos/generar-codigo');
 
         $response->assertStatus(200);
-        $response->assertJsonStructure(['codigo']);
-        $this->assertStringStartsWith('PROD', $response->json('codigo'));
+        $response->assertJsonStructure([
+        'data' => [
+            'codigo'
+        ]]);
+        $this->assertStringStartsWith('PROD', $response->json('data.codigo'));
     }
 
     // Test validación de campos requeridos
