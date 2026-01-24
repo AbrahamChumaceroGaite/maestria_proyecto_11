@@ -11,17 +11,11 @@ class AuditLogger
     /**
      * Registra una acción en el log con formato detallado.
      */
-    /**
-     * Registra una acción en el log con formato detallado.
-     */
-    public static function log(string $tipo, string $nivel, string $descripcion, ?\Throwable $exception = null): void
+    public static function log($tipo, $nivel, $descripcion, $exception = null)
     {
         try {
-            /** @var \App\Models\User|null $userObj */
-            $userObj = Auth::user();
-
-            $user = Auth::check() && $userObj
-                ? $userObj->name . ' (' . $userObj->email . ')'
+            $user = Auth::check()
+                ? Auth::user()->name . ' (' . Auth::user()->email . ')'
                 : 'Invitado';
 
             $ip = Request::ip();
@@ -54,12 +48,12 @@ class AuditLogger
     }
 
     // Helpers para acciones comunes
-    public static function consulta(string $descripcion): void
+    public static function consulta($descripcion)
     {
         self::log('CONSULTA', 'info', $descripcion);
     }
 
-    public static function insercion(string $descripcion, mixed $datos = null): void
+    public static function insercion($descripcion, $datos = null)
     {
         $desc = $descripcion;
         if ($datos) {
@@ -68,7 +62,7 @@ class AuditLogger
         self::log('INSERCIÓN', 'success', $desc);
     }
 
-    public static function actualizacion(string $descripcion, mixed $cambios = null): void
+    public static function actualizacion($descripcion, $cambios = null)
     {
         $desc = $descripcion;
         if ($cambios) {
@@ -77,7 +71,7 @@ class AuditLogger
         self::log('ACTUALIZACIÓN', 'info', $desc);
     }
 
-    public static function eliminacion(string $descripcion, ?string $id = null): void
+    public static function eliminacion($descripcion, $id = null)
     {
         $desc = $descripcion;
         if ($id) {
@@ -86,12 +80,12 @@ class AuditLogger
         self::log('ELIMINACIÓN', 'warning', $desc);
     }
 
-    public static function error(string $descripcion, ?\Throwable $exception = null): void
+    public static function error($descripcion, $exception = null)
     {
         self::log('ERROR', 'error', $descripcion, $exception);
     }
 
-    public static function login(string $descripcion): void
+    public static function login($descripcion)
     {
         self::log('LOGIN', 'info', $descripcion);
     }

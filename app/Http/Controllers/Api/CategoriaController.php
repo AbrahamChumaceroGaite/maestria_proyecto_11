@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CategoriaController extends Controller
 {
-    public function index(Request $request): \Illuminate\Http\JsonResponse
+    public function index(Request $request)
     {
         try {
             $query = Categoria::query();
@@ -37,10 +37,10 @@ class CategoriaController extends Controller
             $query->orderBy($sortBy, $sortOrder);
 
             // Paginación o todos los registros
-            if ($request->boolean('all')) {
+            if ($request->has('all') && $request->all == 'true') {
                 $categorias = $query->get();
             } else {
-                $perPage = $request->integer('per_page', 10);
+                $perPage = $request->get('per_page', 10);
                 $categorias = $query->paginate($perPage);
             }
 
@@ -62,7 +62,7 @@ class CategoriaController extends Controller
         }
     }
 
-    public function store(Request $request): \Illuminate\Http\JsonResponse
+    public function store(Request $request)
     {
         try {
             // Validación
@@ -114,7 +114,7 @@ class CategoriaController extends Controller
         }
     }
 
-    public function show(string|int $id): \Illuminate\Http\JsonResponse
+    public function show($id)
     {
         try {
             $categoria = Categoria::find($id);
@@ -139,7 +139,7 @@ class CategoriaController extends Controller
         }
     }
 
-    public function update(Request $request, string|int $id): \Illuminate\Http\JsonResponse
+    public function update(Request $request, $id)
     {
         try {
             $categoria = Categoria::find($id);
@@ -199,7 +199,7 @@ class CategoriaController extends Controller
         }
     }
 
-    public function toggleEstado(string|int $id): \Illuminate\Http\JsonResponse
+    public function toggleEstado($id)
     {
         try {
             $categoria = Categoria::find($id);
@@ -238,7 +238,7 @@ class CategoriaController extends Controller
         }
     }
 
-    public function destroy(string|int $id): \Illuminate\Http\JsonResponse
+    public function destroy($id)
     {
         try {
             $categoria = Categoria::find($id);

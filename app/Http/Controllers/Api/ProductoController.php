@@ -38,7 +38,7 @@ class ProductoController extends Controller
 
             $productos = $request->boolean('all')
                 ? $query->get()
-                : $query->paginate($request->integer('per_page', 10));
+                : $query->paginate($request->get('per_page', 10));
 
             return response()->json([
                 'success' => true,
@@ -68,10 +68,8 @@ class ProductoController extends Controller
 
             if ($request->hasFile('imagen')) {
                 $imagen = $request->file('imagen');
-                if ($imagen) {
-                    $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
-                    $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
-                }
+                $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
+                $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
             }
 
             $producto = Producto::create($data);
@@ -100,7 +98,7 @@ class ProductoController extends Controller
     /**
      * Mostrar un producto específico
      */
-    public function show(string|int $id): JsonResponse
+    public function show($id): JsonResponse
     {
         try {
             $producto = Producto::with('categoria')->find($id);
@@ -125,7 +123,7 @@ class ProductoController extends Controller
     /**
      * Actualizar producto
      */
-    public function update(UpdateProductoRequest $request, string|int $id): JsonResponse
+    public function update(UpdateProductoRequest $request, $id): JsonResponse
     {
         try {
             $producto = Producto::find($id);
@@ -145,10 +143,8 @@ class ProductoController extends Controller
                 }
 
                 $imagen = $request->file('imagen');
-                if ($imagen) {
-                    $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
-                    $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
-                }
+                $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
+                $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
             }
 
             $producto->update($data);
@@ -177,7 +173,7 @@ class ProductoController extends Controller
     /**
      * Cambiar estado de producto
      */
-    public function toggleEstado(string|int $id): JsonResponse
+    public function toggleEstado($id): JsonResponse
     {
         try {
             $producto = Producto::find($id);
@@ -224,7 +220,7 @@ class ProductoController extends Controller
     /**
      * Eliminar producto (desactivar)
      */
-    public function destroy(string|int $id): JsonResponse
+    public function destroy($id): JsonResponse
     {
         try {
             $producto = Producto::find($id);

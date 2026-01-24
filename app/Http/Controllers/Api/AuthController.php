@@ -13,10 +13,7 @@ class AuthController extends Controller
     /**
      * Iniciar sesión
      */
-    /**
-     * Iniciar sesión
-     */
-    public function login(Request $request): \Illuminate\Http\JsonResponse
+    public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email',
@@ -32,7 +29,6 @@ class AuthController extends Controller
         }
 
         if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-            /** @var \App\Models\User $user */
             $user = Auth::user();
 
             // Verificar si el usuario está activo
@@ -85,7 +81,7 @@ class AuthController extends Controller
     /**
      * Cerrar sesión
      */
-    public function logout(Request $request): \Illuminate\Http\JsonResponse
+    public function logout(Request $request)
     {
         $user = $request->user();
         if ($user) {
@@ -102,9 +98,8 @@ class AuthController extends Controller
     /**
      * Obtener usuario autenticado
      */
-    public function user(Request $request): \Illuminate\Http\JsonResponse
+    public function user(Request $request)
     {
-        /** @var \App\Models\User $user */
         $user = $request->user();
         $roles = $user->roles->pluck('nombre');
         $permisos = $user->roles->flatMap(function ($rol) {

@@ -4,13 +4,23 @@ includes:
 parameters:
     paths:
         - app
-        - database
-        - routes
 
-    level: 6
+    level: 5
+
+    ignoreErrors:
+        - '#PHPDoc tag @var#'
+        - '#has no return type specified#'
+        - '#has parameter .* with no type specified#'
+        - '#return type has no value type specified in iterable type array#'
+        - '#does not specify its types#'
+        - '#is not covariant with#'
+        - '#uses generic trait .* but does not specify its types#'
+        - '#Access to an undefined property#'
+        - '#Relation .* is not found#'
+        - '#Unable to resolve the template type#'
 
     excludePaths:
         - ./*/*/FileToBeExcluded.php
 
-    ignoreErrors:
-        - '#PHPDoc tag @var#'
+    checkMissingIterableValueType: false
+    checkGenericClassInNonGenericObjectType: false

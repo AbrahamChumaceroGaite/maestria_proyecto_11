@@ -49,7 +49,7 @@ class ReporteController extends Controller
     /**
      * Reporte de ventas
      */
-    public function ventasPdf(Request $request): mixed
+    public function ventasPdf(Request $request)
     {
         try {
             $filtros = [
@@ -79,7 +79,7 @@ class ReporteController extends Controller
     /**
      * Reporte de compras
      */
-    public function comprasPdf(Request $request): mixed
+    public function comprasPdf(Request $request)
     {
         try {
             $filtros = [
@@ -109,7 +109,7 @@ class ReporteController extends Controller
     /**
      * Reporte de inventario/productos
      */
-    public function inventarioPdf(Request $request): mixed
+    public function inventarioPdf(Request $request)
     {
         try {
             $filtros = [
@@ -138,7 +138,7 @@ class ReporteController extends Controller
     /**
      * Reporte de clientes
      */
-    public function clientesPdf(Request $request): mixed
+    public function clientesPdf(Request $request)
     {
         try {
             $filtros = [
@@ -166,7 +166,7 @@ class ReporteController extends Controller
     /**
      * Reporte de proveedores
      */
-    public function proveedoresPdf(Request $request): mixed
+    public function proveedoresPdf(Request $request)
     {
         try {
             $filtros = [
@@ -194,7 +194,7 @@ class ReporteController extends Controller
     /**
      * Reporte de ganancias/resumen financiero
      */
-    public function finanzasPdf(Request $request): mixed
+    public function finanzasPdf(Request $request)
     {
         try {
             $filtros = [

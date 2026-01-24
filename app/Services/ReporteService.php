@@ -18,8 +18,6 @@ class ReporteService
 {
     /**
      * Obtener estadísticas del dashboard
-     *
-     * @return array<string, mixed>
      */
     public function getDashboardStats(): array
     {
@@ -143,9 +141,6 @@ class ReporteService
 
     /**
      * Reporte de ventas
-     *
-     * @param array<string, mixed> $filtros
-     * @return array<string, mixed>
      */
     public function getReporteVentas(array $filtros): array
     {
@@ -188,9 +183,6 @@ class ReporteService
 
     /**
      * Reporte de compras
-     *
-     * @param array<string, mixed> $filtros
-     * @return array<string, mixed>
      */
     public function getReporteCompras(array $filtros): array
     {
@@ -233,9 +225,6 @@ class ReporteService
 
     /**
      * Reporte de inventario
-     *
-     * @param array<string, mixed> $filtros
-     * @return array<string, mixed>
      */
     public function getReporteInventario(array $filtros): array
     {
@@ -274,9 +263,6 @@ class ReporteService
 
     /**
      * Reporte de clientes
-     *
-     * @param array<string, mixed> $filtros
-     * @return array<string, mixed>
      */
     public function getReporteClientes(array $filtros): array
     {
@@ -294,39 +280,30 @@ class ReporteService
 
         $clientes = $query->orderBy('created_at', 'desc')->get();
 
-        $clientesData = $clientes->map(function ($cliente) {
-            $totalCompras = Venta::where('cliente_id', $cliente->id)
+        // Agregar estadísticas de compras por cliente
+        foreach ($clientes as $cliente) {
+            $cliente->total_compras = Venta::where('cliente_id', $cliente->id)
                 ->where('estado', 'Completada')
                 ->sum('total');
-            $cantidadCompras = Venta::where('cliente_id', $cliente->id)
+            $cliente->cantidad_compras = Venta::where('cliente_id', $cliente->id)
                 ->where('estado', 'Completada')
                 ->count();
-
-            $data = $cliente->toArray();
-            $data['total_compras'] = $totalCompras;
-            $data['cantidad_compras'] = $cantidadCompras;
-            $data['persona'] = $cliente->persona ? $cliente->persona->toArray() : null;
-
-            return $data;
-        });
+        }
 
         return [
             'titulo' => 'Reporte de Clientes',
             'fecha_generacion' => Carbon::now()->format('d/m/Y H:i'),
             'filtros' => $filtros,
-            'clientes' => $clientesData,
+            'clientes' => $clientes,
             'resumen' => [
                 'total_clientes' => $clientes->count(),
-                'total_ventas' => $clientesData->sum('total_compras'),
+                'total_ventas' => $clientes->sum('total_compras'),
             ],
         ];
     }
 
     /**
      * Reporte de proveedores
-     *
-     * @param array<string, mixed> $filtros
-     * @return array<string, mixed>
      */
     public function getReporteProveedores(array $filtros): array
     {
@@ -344,39 +321,30 @@ class ReporteService
 
         $proveedores = $query->orderBy('created_at', 'desc')->get();
 
-        $proveedoresData = $proveedores->map(function ($proveedor) {
-            $totalCompras = Compra::where('proveedor_id', $proveedor->id)
+        // Agregar estadísticas de compras por proveedor
+        foreach ($proveedores as $proveedor) {
+            $proveedor->total_compras = Compra::where('proveedor_id', $proveedor->id)
                 ->where('estado', 'Completada')
                 ->sum('total');
-            $cantidadCompras = Compra::where('proveedor_id', $proveedor->id)
+            $proveedor->cantidad_compras = Compra::where('proveedor_id', $proveedor->id)
                 ->where('estado', 'Completada')
                 ->count();
-
-            $data = $proveedor->toArray();
-            $data['total_compras'] = $totalCompras;
-            $data['cantidad_compras'] = $cantidadCompras;
-            $data['persona'] = $proveedor->persona ? $proveedor->persona->toArray() : null;
-
-            return $data;
-        });
+        }
 
         return [
             'titulo' => 'Reporte de Proveedores',
             'fecha_generacion' => Carbon::now()->format('d/m/Y H:i'),
             'filtros' => $filtros,
-            'proveedores' => $proveedoresData,
+            'proveedores' => $proveedores,
             'resumen' => [
                 'total_proveedores' => $proveedores->count(),
-                'total_compras' => $proveedoresData->sum('total_compras'),
+                'total_compras' => $proveedores->sum('total_compras'),
             ],
         ];
     }
 
     /**
      * Reporte financiero
-     *
-     * @param array<string, mixed> $filtros
-     * @return array<string, mixed>
      */
     public function getReporteFinanzas(array $filtros): array
     {
@@ -441,8 +409,6 @@ class ReporteService
 
     /**
      * Obtener datos para filtros
-     *
-     * @return array<string, mixed>
      */
     public function getFiltrosData(): array
     {
