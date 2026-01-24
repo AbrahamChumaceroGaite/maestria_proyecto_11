@@ -91,7 +91,7 @@ class Cliente extends Model
         'descuento_general' => 'decimal:2',    // Porcentaje con 2 decimales
         'total_compras' => 'decimal:2',        // Monto total con 2 decimales
         'fecha_registro' => 'date',            // Convierte a Carbon date
-        'ultima_compra' => 'datetime',         // Convierte a Carbon datetime
+        'ultima_compra' => 'date',             // Convierte a Carbon date
         'estado' => 'boolean',                 // Convierte a booleano
         'created_at' => 'datetime',            // Convierte a Carbon datetime
         'updated_at' => 'datetime',             // Convierte a Carbon datetime
@@ -363,7 +363,7 @@ class Cliente extends Model
      */
     public function actualizarUltimaCompra($fecha = null): bool
     {
-        $this->ultima_compra = $fecha ?? now();
+        $this->ultima_compra = $fecha ? \Illuminate\Support\Carbon::parse($fecha) : now();
 
         return $this->save();
     }

@@ -121,7 +121,7 @@ class Proveedor extends Model
         'total_compras' => 'decimal:2',        // Monto total con 2 decimales
         'calificacion' => 'integer',           // Calificación numérica 1-5
         'fecha_registro' => 'date',            // Convierte a Carbon date
-        'ultima_compra' => 'datetime',         // Convierte a Carbon datetime
+        'ultima_compra' => 'date',             // Convierte a Carbon date
         'estado' => 'boolean',                 // Convierte a booleano
         'created_at' => 'datetime',            // Convierte a Carbon datetime
         'updated_at' => 'datetime',            // Convierte a Carbon datetime
@@ -465,7 +465,7 @@ class Proveedor extends Model
      */
     public function actualizarUltimaCompra($fecha = null): bool
     {
-        $this->ultima_compra = $fecha ?? now();
+        $this->ultima_compra = $fecha ? \Illuminate\Support\Carbon::parse($fecha) : now();
 
         return $this->save();
     }

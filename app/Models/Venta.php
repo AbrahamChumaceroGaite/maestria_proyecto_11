@@ -231,6 +231,7 @@ class Venta extends Model
         return DB::transaction(function () {
             // Reducir stock de productos
             foreach ($this->detalles as $detalle) {
+                /** @var \App\Models\Producto $producto */
                 $producto = $detalle->producto;
 
                 // Validar stock suficiente
@@ -279,6 +280,7 @@ class Venta extends Model
             if ($this->estado === self::ESTADO_COMPLETADA) {
                 // Devolver stock de productos
                 foreach ($this->detalles as $detalle) {
+                    /** @var \App\Models\Producto $producto */
                     $producto = $detalle->producto;
                     $producto->stock += $detalle->cantidad;
                     $producto->save();

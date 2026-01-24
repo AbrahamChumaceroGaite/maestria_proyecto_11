@@ -13,7 +13,7 @@ class AuthController extends Controller
     /**
      * Iniciar sesión
      */
-    public function login(Request $request)
+    public function login(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email',
@@ -32,7 +32,7 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // Verificar si el usuario está activo
-            if (!$user->estado) {
+            if (! $user->estado) {
                 Auth::logout();
 
                 return response()->json([
@@ -49,7 +49,7 @@ class AuthController extends Controller
 
             // Obtener roles y permisos para el frontend
             $roles = $user->roles->pluck('nombre');
-            $permisos = $user->roles->flatMap(function ($rol) {
+            $permisos = $user->roles->flatMap(function (\App\Models\Rol $rol) {
                 return $rol->permisos;
             })->pluck('slug')->unique();
 
@@ -81,7 +81,7 @@ class AuthController extends Controller
     /**
      * Cerrar sesión
      */
-    public function logout(Request $request)
+    public function logout(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
         if ($user) {
@@ -98,11 +98,11 @@ class AuthController extends Controller
     /**
      * Obtener usuario autenticado
      */
-    public function user(Request $request)
+    public function user(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
         $roles = $user->roles->pluck('nombre');
-        $permisos = $user->roles->flatMap(function ($rol) {
+        $permisos = $user->roles->flatMap(function (\App\Models\Rol $rol) {
             return $rol->permisos;
         })->pluck('slug')->unique();
 

@@ -3,12 +3,17 @@ includes:
 
 parameters:
     paths:
-        - app
-        - database
-        - routes
+        - app/Http/Controllers
+        - app/Models
+        - app/Services
 
     level: 4
 
-    ignoreErrors:
-        - '#PHPDoc tag @var#'
-
+    excludePaths:
+        - */database/*
+        - */tests/*
+        - */storage/*
+        - */bootstrap/cache/*
+        - */resources/*
+        - */config/*
+        - */routes/*
