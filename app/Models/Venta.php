@@ -187,7 +187,7 @@ class Venta extends Model
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
-            return self::CODIGO_PREFIJO . str_pad($numero, 6, '0', STR_PAD_LEFT);
+            return self::CODIGO_PREFIJO.str_pad($numero, 6, '0', STR_PAD_LEFT);
         });
     }
 
@@ -237,7 +237,7 @@ class Venta extends Model
                 // Validar stock suficiente
                 if ($producto->stock < $detalle->cantidad) {
                     throw new \Exception(
-                        "Stock insuficiente para el producto '{$producto->nombre}'. " .
+                        "Stock insuficiente para el producto '{$producto->nombre}'. ".
                         "Disponible: {$producto->stock}, Solicitado: {$detalle->cantidad}"
                     );
                 }
@@ -251,13 +251,9 @@ class Venta extends Model
                 $this->cliente->usarCredito($this->total);
             }
 
-            // Actualizar datos del cliente (si el modelo tiene estos métodos)
-            if (method_exists($this->cliente, 'actualizarUltimaCompra')) {
-                $this->cliente->actualizarUltimaCompra($this->fecha_venta);
-            }
-            if (method_exists($this->cliente, 'incrementarTotalCompras')) {
-                $this->cliente->incrementarTotalCompras($this->total);
-            }
+            // Actualizar datos del cliente
+            $this->cliente->actualizarUltimaCompra($this->fecha_venta);
+            $this->cliente->incrementarTotalCompras($this->total);
 
             $this->estado = self::ESTADO_COMPLETADA;
 
@@ -300,7 +296,7 @@ class Venta extends Model
 
     public function estaVencida(): bool
     {
-        if (!$this->es_credito || !$this->fecha_vencimiento) {
+        if (! $this->es_credito || ! $this->fecha_vencimiento) {
             return false;
         }
 
@@ -309,10 +305,10 @@ class Venta extends Model
 
     public function diasParaVencimiento(): ?int
     {
-        if (!$this->es_credito || !$this->fecha_vencimiento) {
+        if (! $this->es_credito || ! $this->fecha_vencimiento) {
             return null;
         }
 
-        return now()->diffInDays($this->fecha_vencimiento, false);
+        return (int) now()->diffInDays($this->fecha_vencimiento, false);
     }
 }
