@@ -24,6 +24,7 @@ Todos los Pull Requests deben pasar los siguientes checks:
 
 ```bash
 # Formateo de código
+# Hugo Gay
 ./vendor/bin/pint
 
 # Análisis estático
