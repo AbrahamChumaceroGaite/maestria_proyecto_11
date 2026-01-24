@@ -23,7 +23,7 @@ class ProductoTest extends TestCase
 
     public function test_can_list_productos(): void
     {
-        Categoria::factory()->create(['id' => 1]);
+        Categoria::factory()->create(['id' => 4]);
         Producto::factory()->count(1)->create();
 
         $response = $this->getJson('/api/v1/productos');
