@@ -86,12 +86,12 @@ jobs:
 
       - name: Run Tests
         env:
-          DB_CONNECTION: ${{ test.DB_CONNECTION }}
-          DB_HOST: ${{ test.HOST }}
-          DB_PORT: ${{ test.DB_PORT }}
-          DB_DATABASE: ${{ test.DB_DATABASE }}
-          DB_USERNAME: ${{ test.DB_USERNAME }}
-          DB_PASSWORD: ${{ test.DB_PASSWORD }}
+          DB_CONNECTION: pgsql
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_DATABASE: testing
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
         run: php artisan test --coverage --min=70
 
   frontend-lint:
