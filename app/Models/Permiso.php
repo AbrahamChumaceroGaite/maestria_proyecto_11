@@ -56,6 +56,12 @@ class Permiso extends Model
     |--------------------------------------------------------------------------
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | RELACIONES ELOQUENT
+    |--------------------------------------------------------------------------
+    */
+
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Rol::class, 'rol_permiso', 'permiso_id', 'rol_id')

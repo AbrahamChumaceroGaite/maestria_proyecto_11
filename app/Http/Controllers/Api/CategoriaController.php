@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CategoriaController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         try {
             $query = Categoria::query();
@@ -40,7 +40,7 @@ class CategoriaController extends Controller
             if ($request->has('all') && $request->all == 'true') {
                 $categorias = $query->get();
             } else {
-                $perPage = $request->get('per_page', 10);
+                $perPage = (int) $request->get('per_page', 10);
                 $categorias = $query->paginate($perPage);
             }
 
@@ -62,7 +62,7 @@ class CategoriaController extends Controller
         }
     }
 
-    public function store(Request $request)
+    public function store(Request $request): \Illuminate\Http\JsonResponse
     {
         try {
             // Validación
@@ -114,12 +114,13 @@ class CategoriaController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($id): \Illuminate\Http\JsonResponse
     {
         try {
+            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
-            if (! $categoria) {
+            if (!$categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
@@ -139,12 +140,13 @@ class CategoriaController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
+            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
-            if (! $categoria) {
+            if (!$categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
@@ -153,7 +155,7 @@ class CategoriaController extends Controller
 
             // Validación
             $validator = Validator::make($request->all(), [
-                'nombre' => 'required|string|max:100|unique:categorias,nombre,'.$id,
+                'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $id,
                 'descripcion' => 'nullable|string|max:500',
             ], [
                 'nombre.required' => 'El nombre es obligatorio',
@@ -199,12 +201,13 @@ class CategoriaController extends Controller
         }
     }
 
-    public function toggleEstado($id)
+    public function toggleEstado($id): \Illuminate\Http\JsonResponse
     {
         try {
+            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
-            if (! $categoria) {
+            if (!$categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
@@ -213,14 +216,14 @@ class CategoriaController extends Controller
 
             DB::beginTransaction();
 
-            $nuevoEstado = ! $categoria->estado;
+            $nuevoEstado = !$categoria->estado;
             $categoria->update(['estado' => $nuevoEstado]);
 
             DB::commit();
 
             $mensaje = $nuevoEstado ? 'Categoría activada exitosamente' : 'Categoría desactivada exitosamente';
 
-            AuditLogger::actualizacion("Cambio de estado categoría ID {$id} a ".($nuevoEstado ? 'Activo' : 'Inactivo'));
+            AuditLogger::actualizacion("Cambio de estado categoría ID {$id} a " . ($nuevoEstado ? 'Activo' : 'Inactivo'));
 
             return response()->json([
                 'success' => true,
@@ -238,12 +241,13 @@ class CategoriaController extends Controller
         }
     }
 
-    public function destroy($id)
+    public function destroy($id): \Illuminate\Http\JsonResponse
     {
         try {
+            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
-            if (! $categoria) {
+            if (!$categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',

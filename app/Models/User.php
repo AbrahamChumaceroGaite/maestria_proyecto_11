@@ -46,6 +46,12 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | RELACIONES ELOQUENT
+    |--------------------------------------------------------------------------
+    */
+
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Rol::class, 'rol_usuario', 'user_id', 'rol_id')
@@ -95,6 +101,8 @@ class User extends Authenticatable
 
     /**
      * Asigna roles al usuario (reemplaza los existentes)
+     *
+     * @param array<int> $rolIds
      */
     public function asignarRoles(array $rolIds): void
     {
@@ -103,6 +111,8 @@ class User extends Authenticatable
 
     /**
      * Agrega roles al usuario (sin reemplazar)
+     *
+     * @param array<int> $rolIds
      */
     public function agregarRoles(array $rolIds): void
     {
@@ -125,6 +135,8 @@ class User extends Authenticatable
 
     /**
      * Obtiene todos los permisos del usuario a través de sus roles
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
      */
     public function getPermisos()
     {
@@ -147,6 +159,8 @@ class User extends Authenticatable
 
     /**
      * Verifica si el usuario tiene alguno de los permisos indicados
+     *
+     * @param array<string> $codigosPermisos
      */
     public function tieneAlgunPermiso(array $codigosPermisos): bool
     {
@@ -159,11 +173,13 @@ class User extends Authenticatable
 
     /**
      * Verifica si el usuario tiene todos los permisos indicados
+     *
+     * @param array<string> $codigosPermisos
      */
     public function tieneTodosLosPermisos(array $codigosPermisos): bool
     {
         foreach ($codigosPermisos as $codigo) {
-            if (! $this->tienePermiso($codigo)) {
+            if (!$this->tienePermiso($codigo)) {
                 return false;
             }
         }

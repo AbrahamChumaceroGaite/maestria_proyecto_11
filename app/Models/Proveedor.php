@@ -54,12 +54,12 @@ use Illuminate\Support\Facades\DB;
  * @property-read string $calificacion_texto Texto de la calificación (Excelente, Bueno, etc.)
  * @property-read Persona $persona Relación con persona
  *
- * @method static Builder activos() Scope para filtrar proveedores activos
- * @method static Builder porTipo(string $tipo) Scope para filtrar por tipo de proveedor
- * @method static Builder porCalificacion(int $calificacion) Scope para filtrar por calificación
- * @method static Builder porRubro(string $rubro) Scope para filtrar por rubro
- * @method static Builder conCredito() Scope para proveedores con crédito disponible
- * @method static Builder mejorCalificados() Scope para proveedores con calificación >= 4
+ * @method static \Illuminate\Database\Eloquent\Builder|Proveedor activos() Scope para filtrar proveedores activos
+ * @method static \Illuminate\Database\Eloquent\Builder|Proveedor porTipo(string $tipo) Scope para filtrar por tipo de proveedor
+ * @method static \Illuminate\Database\Eloquent\Builder|Proveedor porCalificacion(int $calificacion) Scope para filtrar por calificación
+ * @method static \Illuminate\Database\Eloquent\Builder|Proveedor porRubro(string $rubro) Scope para filtrar por rubro
+ * @method static \Illuminate\Database\Eloquent\Builder|Proveedor conCredito() Scope para proveedores con crédito disponible
+ * @method static \Illuminate\Database\Eloquent\Builder|Proveedor mejorCalificados() Scope para proveedores con calificación >= 4
  */
 class Proveedor extends Model
 {
@@ -371,13 +371,14 @@ class Proveedor extends Model
     {
         return DB::transaction(function () {
             // Obtener el último proveedor creado con bloqueo
+            /** @var Proveedor|null $ultimo */
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
 
             // Extraer número del código y sumar 1
             $numero = $ultimo ? (int) substr($ultimo->codigo, \strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
             // Formatear código con padding de ceros (6 dígitos)
-            return self::CODIGO_PREFIJO.\str_pad($numero, 6, '0', STR_PAD_LEFT);
+            return self::CODIGO_PREFIJO . \str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
         });
     }
 
@@ -421,7 +422,7 @@ class Proveedor extends Model
         // Validar que no exceda el límite otorgado por el proveedor
         if ($this->credito_usado + $monto > $this->limite_credito) {
             throw new \Exception(
-                "El monto ({$monto}) excede el crédito disponible ({$this->credito_disponible}) ".
+                "El monto ({$monto}) excede el crédito disponible ({$this->credito_disponible}) " .
                 "que nos otorga el proveedor {$this->codigo}"
             );
         }
@@ -552,7 +553,7 @@ class Proveedor extends Model
      */
     public function estaInactivo(int $dias = 90): bool
     {
-        if (! $this->ultima_compra) {
+        if (!$this->ultima_compra) {
             return true;
         }
 
@@ -580,7 +581,7 @@ class Proveedor extends Model
      */
     public function getInfoContacto(): string
     {
-        if (! $this->nombre_contacto) {
+        if (!$this->nombre_contacto) {
             return 'Sin contacto asignado';
         }
 

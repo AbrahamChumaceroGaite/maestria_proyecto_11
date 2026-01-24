@@ -45,6 +45,12 @@ class Rol extends Model
     |--------------------------------------------------------------------------
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | RELACIONES ELOQUENT
+    |--------------------------------------------------------------------------
+    */
+
     public function permisos(): BelongsToMany
     {
         return $this->belongsToMany(Permiso::class, 'rol_permiso', 'rol_id', 'permiso_id')
@@ -100,7 +106,7 @@ class Rol extends Model
         $ultimo = self::orderBy('id', 'desc')->first();
         $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
-        return self::CODIGO_PREFIJO.str_pad($numero, 4, '0', STR_PAD_LEFT);
+        return self::CODIGO_PREFIJO . str_pad($numero, 4, '0', STR_PAD_LEFT);
     }
 
     /*
@@ -119,6 +125,8 @@ class Rol extends Model
 
     /**
      * Asigna permisos al rol (reemplaza los existentes)
+     *
+     * @param array<int> $permisoIds
      */
     public function asignarPermisos(array $permisoIds): void
     {
@@ -127,6 +135,8 @@ class Rol extends Model
 
     /**
      * Agrega permisos al rol (sin reemplazar)
+     *
+     * @param array<int> $permisoIds
      */
     public function agregarPermisos(array $permisoIds): void
     {

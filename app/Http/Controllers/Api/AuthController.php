@@ -13,7 +13,10 @@ class AuthController extends Controller
     /**
      * Iniciar sesión
      */
-    public function login(Request $request)
+    /**
+     * Iniciar sesión
+     */
+    public function login(Request $request): \Illuminate\Http\JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email',
@@ -29,10 +32,11 @@ class AuthController extends Controller
         }
 
         if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+            /** @var \App\Models\User $user */
             $user = Auth::user();
 
             // Verificar si el usuario está activo
-            if (! $user->estado) {
+            if (!$user->estado) {
                 Auth::logout();
 
                 return response()->json([
@@ -81,11 +85,13 @@ class AuthController extends Controller
     /**
      * Cerrar sesión
      */
-    public function logout(Request $request)
+    public function logout(Request $request): \Illuminate\Http\JsonResponse
     {
+        /** @var \App\Models\User|null $user */
         $user = $request->user();
         if ($user) {
             AuditLogger::log('LOGOUT', 'info', "Usuario {$user->email} cerró sesión.");
+            // @phpstan-ignore-next-line
             $user->currentAccessToken()->delete();
         }
 
@@ -98,8 +104,9 @@ class AuthController extends Controller
     /**
      * Obtener usuario autenticado
      */
-    public function user(Request $request)
+    public function user(Request $request): \Illuminate\Http\JsonResponse
     {
+        /** @var \App\Models\User $user */
         $user = $request->user();
         $roles = $user->roles->pluck('nombre');
         $permisos = $user->roles->flatMap(function ($rol) {

@@ -8,33 +8,42 @@ use Illuminate\Support\Facades\Request;
 
 class AuditLogger
 {
+
     /**
      * Registra una acción en el log con formato detallado.
+     *
+     * @param string $tipo
+     * @param string $nivel
+     * @param string $descripcion
+     * @param \Throwable|null $exception
+     * @return void
      */
-    public static function log($tipo, $nivel, $descripcion, $exception = null)
+    public static function log(string $tipo, string $nivel, string $descripcion, $exception = null): void
     {
         try {
-            $user = Auth::check()
-                ? Auth::user()->name.' ('.Auth::user()->email.')'
+            /** @var \App\Models\User|null $user */
+            $userAuth = Auth::user();
+            $userName = Auth::check() && $userAuth
+                ? $userAuth->name . ' (' . $userAuth->email . ')'
                 : 'Invitado';
 
-            $ip = Request::ip();
+            $ip = Request::ip() ?? '0.0.0.0';
             $url = Request::fullUrl();
             $fecha = now()->format('Y-m-d H:i:s');
 
             // Construir mensaje multilínea
-            $mensaje = "\n[".$fecha.']';
-            $mensaje .= "\nTIPO: ".strtoupper($tipo);
-            $mensaje .= "\nNIVEL: ".$nivel;
-            $mensaje .= "\nDESCRIPCIÓN: ".$descripcion;
-            $mensaje .= "\nUSUARIO: ".$user;
-            $mensaje .= "\nIP ORIGEN: ".$ip;
-            $mensaje .= "\nUBICACIÓN: ".$url;
+            $mensaje = "\n[" . $fecha . ']';
+            $mensaje .= "\nTIPO: " . strtoupper($tipo);
+            $mensaje .= "\nNIVEL: " . $nivel;
+            $mensaje .= "\nDESCRIPCIÓN: " . $descripcion;
+            $mensaje .= "\nUSUARIO: " . $userName;
+            $mensaje .= "\nIP ORIGEN: " . $ip;
+            $mensaje .= "\nUBICACIÓN: " . $url;
 
             if ($exception) {
                 // Si es un error crítico, registrar detalles técnicos
-                $mensaje .= "\nERROR MSG: ".$exception->getMessage();
-                $mensaje .= "\nARCHIVO: ".$exception->getFile().':'.$exception->getLine();
+                $mensaje .= "\nERROR MSG: " . $exception->getMessage();
+                $mensaje .= "\nARCHIVO: " . $exception->getFile() . ':' . $exception->getLine();
             }
 
             $mensaje .= "\n--------------------------------------------------";
@@ -43,50 +52,51 @@ class AuditLogger
             Log::channel('daily')->info($mensaje);
         } catch (\Exception $e) {
             // Fallback por si falla el logging mismo
-            Log::error('Error crítico al intentar registrar log de auditoría: '.$e->getMessage());
+            Log::error('Error crítico al intentar registrar log de auditoría: ' . $e->getMessage());
         }
     }
 
     // Helpers para acciones comunes
-    public static function consulta($descripcion)
+    public static function consulta(string $descripcion): void
     {
         self::log('CONSULTA', 'info', $descripcion);
     }
 
-    public static function insercion($descripcion, $datos = null)
+    public static function insercion(string $descripcion, $datos = null): void
     {
         $desc = $descripcion;
         if ($datos) {
-            $desc .= ' | Datos: '.json_encode($datos);
+            $desc .= ' | Datos: ' . json_encode($datos);
         }
         self::log('INSERCIÓN', 'success', $desc);
     }
 
-    public static function actualizacion($descripcion, $cambios = null)
+    public static function actualizacion(string $descripcion, $cambios = null): void
     {
         $desc = $descripcion;
         if ($cambios) {
-            $desc .= ' | Cambios: '.json_encode($cambios);
+            $desc .= ' | Cambios: ' . json_encode($cambios);
         }
         self::log('ACTUALIZACIÓN', 'info', $desc);
     }
 
-    public static function eliminacion($descripcion, $id = null)
+    public static function eliminacion(string $descripcion, $id = null): void
     {
         $desc = $descripcion;
         if ($id) {
-            $desc .= ' | ID Eliminado: '.$id;
+            $desc .= ' | ID Eliminado: ' . $id;
         }
         self::log('ELIMINACIÓN', 'warning', $desc);
     }
 
-    public static function error($descripcion, $exception = null)
+    public static function error(string $descripcion, $exception = null): void
     {
         self::log('ERROR', 'error', $descripcion, $exception);
     }
 
-    public static function login($descripcion)
+    public static function login(string $descripcion): void
     {
         self::log('LOGIN', 'info', $descripcion);
     }
 }
+

@@ -39,11 +39,11 @@ use Illuminate\Support\Facades\DB;
  * @property-read bool $es_credito Si la compra es a crédito
  * @property-read bool $puede_editarse Si la compra puede modificarse
  *
- * @method static Builder pendientes() Scope para compras pendientes
- * @method static Builder completadas() Scope para compras completadas
- * @method static Builder anuladas() Scope para compras anuladas
- * @method static Builder porProveedor(int $proveedorId) Scope para filtrar por proveedor
- * @method static Builder entreFechas(string $desde, string $hasta) Scope para filtrar por rango de fechas
+ * @method static \Illuminate\Database\Eloquent\Builder|Compra pendientes() Scope para compras pendientes
+ * @method static \Illuminate\Database\Eloquent\Builder|Compra completadas() Scope para compras completadas
+ * @method static \Illuminate\Database\Eloquent\Builder|Compra anuladas() Scope para compras anuladas
+ * @method static \Illuminate\Database\Eloquent\Builder|Compra porProveedor(int $proveedorId) Scope para filtrar por proveedor
+ * @method static \Illuminate\Database\Eloquent\Builder|Compra entreFechas(string $desde, string $hasta) Scope para filtrar por rango de fechas
  */
 class Compra extends Model
 {
@@ -264,10 +264,11 @@ class Compra extends Model
     public static function generarCodigo(): string
     {
         return DB::transaction(function () {
+            /** @var Compra|null $ultimo */
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
-            return self::CODIGO_PREFIJO.str_pad($numero, 6, '0', STR_PAD_LEFT);
+            return self::CODIGO_PREFIJO . str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
         });
     }
 
@@ -390,7 +391,7 @@ class Compra extends Model
      */
     public function estaVencida(): bool
     {
-        if (! $this->es_credito || ! $this->fecha_vencimiento) {
+        if (!$this->es_credito || !$this->fecha_vencimiento) {
             return false;
         }
 
@@ -402,10 +403,10 @@ class Compra extends Model
      */
     public function diasParaVencimiento(): ?int
     {
-        if (! $this->es_credito || ! $this->fecha_vencimiento) {
+        if (!$this->es_credito || !$this->fecha_vencimiento) {
             return null;
         }
 
-        return now()->diffInDays($this->fecha_vencimiento, false);
+        return (int) now()->diffInDays($this->fecha_vencimiento, false);
     }
 }

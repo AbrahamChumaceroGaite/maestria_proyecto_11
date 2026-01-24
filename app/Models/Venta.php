@@ -184,10 +184,11 @@ class Venta extends Model
     public static function generarCodigo(): string
     {
         return DB::transaction(function () {
+            /** @var Venta|null $ultimo */
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
-            return self::CODIGO_PREFIJO.str_pad($numero, 6, '0', STR_PAD_LEFT);
+            return self::CODIGO_PREFIJO . str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
         });
     }
 
@@ -236,8 +237,8 @@ class Venta extends Model
                 // Validar stock suficiente
                 if ($producto->stock < $detalle->cantidad) {
                     throw new \Exception(
-                        "Stock insuficiente para el producto '{$producto->nombre}'. ".
-                            "Disponible: {$producto->stock}, Solicitado: {$detalle->cantidad}"
+                        "Stock insuficiente para el producto '{$producto->nombre}'. " .
+                        "Disponible: {$producto->stock}, Solicitado: {$detalle->cantidad}"
                     );
                 }
 
@@ -298,7 +299,7 @@ class Venta extends Model
 
     public function estaVencida(): bool
     {
-        if (! $this->es_credito || ! $this->fecha_vencimiento) {
+        if (!$this->es_credito || !$this->fecha_vencimiento) {
             return false;
         }
 
@@ -307,10 +308,10 @@ class Venta extends Model
 
     public function diasParaVencimiento(): ?int
     {
-        if (! $this->es_credito || ! $this->fecha_vencimiento) {
+        if (!$this->es_credito || !$this->fecha_vencimiento) {
             return null;
         }
 
-        return now()->diffInDays($this->fecha_vencimiento, false);
+        return (int) now()->diffInDays($this->fecha_vencimiento, false);
     }
 }

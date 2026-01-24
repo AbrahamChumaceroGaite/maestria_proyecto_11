@@ -27,11 +27,11 @@ class CompraController extends Controller
     {
         try {
             $query = Compra::with(['proveedor.persona', 'detalles.producto'])
-                ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->estado))
-                ->when($request->filled('proveedor_id'), fn ($q) => $q->where('proveedor_id', $request->proveedor_id))
-                ->when($request->filled('tipo_compra'), fn ($q) => $q->where('tipo_compra', $request->tipo_compra))
-                ->when($request->filled('fecha_desde'), fn ($q) => $q->whereDate('fecha_compra', '>=', $request->fecha_desde))
-                ->when($request->filled('fecha_hasta'), fn ($q) => $q->whereDate('fecha_compra', '<=', $request->fecha_hasta))
+                ->when($request->filled('estado'), fn($q) => $q->where('estado', $request->estado))
+                ->when($request->filled('proveedor_id'), fn($q) => $q->where('proveedor_id', $request->proveedor_id))
+                ->when($request->filled('tipo_compra'), fn($q) => $q->where('tipo_compra', $request->tipo_compra))
+                ->when($request->filled('fecha_desde'), fn($q) => $q->whereDate('fecha_compra', '>=', $request->fecha_desde))
+                ->when($request->filled('fecha_hasta'), fn($q) => $q->whereDate('fecha_compra', '<=', $request->fecha_hasta))
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $search = $request->search;
                     $q->where(function ($subQ) use ($search) {
@@ -43,7 +43,7 @@ class CompraController extends Controller
 
             $compras = $request->boolean('all')
                 ? $query->get()
-                : $query->paginate($request->get('per_page', 10));
+                : $query->paginate((int) $request->get('per_page', 10));
 
             return response()->json([
                 'success' => true,
@@ -116,7 +116,7 @@ class CompraController extends Controller
         try {
             $compra = Compra::with(['proveedor.persona', 'detalles.producto.categoria'])->find($id);
 
-            if (! $compra) {
+            if (!$compra) {
                 return response()->json(['success' => false, 'message' => 'Compra no encontrada'], 404);
             }
 
@@ -141,11 +141,11 @@ class CompraController extends Controller
         try {
             $compra = Compra::find($id);
 
-            if (! $compra) {
+            if (!$compra) {
                 return response()->json(['success' => false, 'message' => 'Compra no encontrada'], 404);
             }
 
-            if (! $compra->puede_editarse) {
+            if (!$compra->puede_editarse) {
                 return response()->json(['success' => false, 'message' => 'Solo las compras pendientes pueden modificarse'], 422);
             }
 
@@ -198,7 +198,7 @@ class CompraController extends Controller
         try {
             $compra = Compra::with(['detalles.producto', 'proveedor'])->find($id);
 
-            if (! $compra) {
+            if (!$compra) {
                 return response()->json(['success' => false, 'message' => 'Compra no encontrada'], 404);
             }
 
@@ -227,7 +227,7 @@ class CompraController extends Controller
         try {
             $compra = Compra::with(['detalles.producto', 'proveedor'])->find($id);
 
-            if (! $compra) {
+            if (!$compra) {
                 return response()->json(['success' => false, 'message' => 'Compra no encontrada'], 404);
             }
 
@@ -256,7 +256,7 @@ class CompraController extends Controller
         try {
             $compra = Compra::find($id);
 
-            if (! $compra) {
+            if (!$compra) {
                 return response()->json(['success' => false, 'message' => 'Compra no encontrada'], 404);
             }
 
@@ -308,7 +308,7 @@ class CompraController extends Controller
             ->activos()
             ->orderBy('codigo')
             ->get()
-            ->map(fn ($p) => [
+            ->map(fn($p) => [
                 'id' => $p->id,
                 'codigo' => $p->codigo,
                 'nombre' => $p->getNombreCompleto(),
@@ -328,7 +328,7 @@ class CompraController extends Controller
             ->activos()
             ->orderBy('nombre')
             ->get()
-            ->map(fn ($p) => [
+            ->map(fn($p) => [
                 'id' => $p->id,
                 'codigo' => $p->codigo,
                 'nombre' => $p->nombre,

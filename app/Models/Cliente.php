@@ -37,10 +37,10 @@ use Illuminate\Support\Facades\DB;
  * @property-read Persona $persona Relación con persona
  * @property-read \Illuminate\Database\Eloquent\Collection|Venta[] $ventas Ventas del cliente
  *
- * @method static Builder activos() Scope para filtrar clientes activos
- * @method static Builder vip() Scope para filtrar clientes VIP
- * @method static Builder porTipo(string $tipo) Scope para filtrar por tipo de cliente
- * @method static Builder conCredito() Scope para clientes con crédito disponible
+ * @method static \Illuminate\Database\Eloquent\Builder|Cliente activos() Scope para filtrar clientes activos
+ * @method static \Illuminate\Database\Eloquent\Builder|Cliente vip() Scope para filtrar clientes VIP
+ * @method static \Illuminate\Database\Eloquent\Builder|Cliente porTipo(string $tipo) Scope para filtrar por tipo de cliente
+ * @method static \Illuminate\Database\Eloquent\Builder|Cliente conCredito() Scope para clientes con crédito disponible
  */
 class Cliente extends Model
 {
@@ -282,7 +282,7 @@ class Cliente extends Model
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
             // Formatear código con padding de ceros
-            return self::CODIGO_PREFIJO.str_pad($numero, 6, '0', STR_PAD_LEFT);
+            return self::CODIGO_PREFIJO . str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
         });
     }
 

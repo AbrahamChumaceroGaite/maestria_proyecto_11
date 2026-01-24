@@ -23,17 +23,17 @@ class Categoria extends Model
         'updated_at' => 'datetime',
     ];
 
-    public function scopeActivas($query)
+    public function scopeActivas($query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->where('estado', true);
     }
 
-    public function scopeInactivas($query)
+    public function scopeInactivas($query): \Illuminate\Database\Eloquent\Builder
     {
         return $query->where('estado', false);
     }
 
-    public function productos()
+    public function productos(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Producto::class);
     }
