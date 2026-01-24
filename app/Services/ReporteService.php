@@ -146,19 +146,19 @@ class ReporteService
     {
         $query = Venta::with(['cliente.persona', 'detalles.producto']);
 
-        if (!empty($filtros['fecha_inicio'])) {
+        if (! empty($filtros['fecha_inicio'])) {
             $query->whereDate('fecha_venta', '>=', $filtros['fecha_inicio']);
         }
 
-        if (!empty($filtros['fecha_fin'])) {
+        if (! empty($filtros['fecha_fin'])) {
             $query->whereDate('fecha_venta', '<=', $filtros['fecha_fin']);
         }
 
-        if (!empty($filtros['estado'])) {
+        if (! empty($filtros['estado'])) {
             $query->where('estado', $filtros['estado']);
         }
 
-        if (!empty($filtros['cliente_id'])) {
+        if (! empty($filtros['cliente_id'])) {
             $query->where('cliente_id', $filtros['cliente_id']);
         }
 
@@ -188,19 +188,19 @@ class ReporteService
     {
         $query = Compra::with(['proveedor.persona', 'detalles.producto']);
 
-        if (!empty($filtros['fecha_inicio'])) {
+        if (! empty($filtros['fecha_inicio'])) {
             $query->whereDate('fecha_compra', '>=', $filtros['fecha_inicio']);
         }
 
-        if (!empty($filtros['fecha_fin'])) {
+        if (! empty($filtros['fecha_fin'])) {
             $query->whereDate('fecha_compra', '<=', $filtros['fecha_fin']);
         }
 
-        if (!empty($filtros['estado'])) {
+        if (! empty($filtros['estado'])) {
             $query->where('estado', $filtros['estado']);
         }
 
-        if (!empty($filtros['proveedor_id'])) {
+        if (! empty($filtros['proveedor_id'])) {
             $query->where('proveedor_id', $filtros['proveedor_id']);
         }
 
@@ -230,11 +230,11 @@ class ReporteService
     {
         $query = Producto::with('categoria');
 
-        if (!empty($filtros['categoria_id'])) {
+        if (! empty($filtros['categoria_id'])) {
             $query->where('categoria_id', $filtros['categoria_id']);
         }
 
-        if (!empty($filtros['stock_bajo']) && $filtros['stock_bajo']) {
+        if (! empty($filtros['stock_bajo']) && $filtros['stock_bajo']) {
             $query->whereRaw('stock <= stock_minimo');
         }
 
@@ -246,10 +246,10 @@ class ReporteService
 
         $resumen = [
             'total_productos' => $productos->count(),
-            'valor_inventario' => $productos->sum(fn($p) => $p->stock * $p->precio_compra),
-            'valor_venta' => $productos->sum(fn($p) => $p->stock * $p->precio_venta),
+            'valor_inventario' => $productos->sum(fn ($p) => $p->stock * $p->precio_compra),
+            'valor_venta' => $productos->sum(fn ($p) => $p->stock * $p->precio_venta),
             'productos_sin_stock' => $productos->where('stock', 0)->count(),
-            'productos_stock_bajo' => $productos->filter(fn($p) => $p->stock <= $p->stock_minimo)->count(),
+            'productos_stock_bajo' => $productos->filter(fn ($p) => $p->stock <= $p->stock_minimo)->count(),
         ];
 
         return [
@@ -268,7 +268,7 @@ class ReporteService
     {
         $query = Cliente::with('persona');
 
-        if (!empty($filtros['tipo'])) {
+        if (! empty($filtros['tipo'])) {
             $query->whereHas('persona', function ($q) use ($filtros) {
                 $q->where('tipo_documento', $filtros['tipo']);
             });
@@ -309,7 +309,7 @@ class ReporteService
     {
         $query = Proveedor::with('persona');
 
-        if (!empty($filtros['tipo'])) {
+        if (! empty($filtros['tipo'])) {
             $query->whereHas('persona', function ($q) use ($filtros) {
                 $q->where('tipo_documento', $filtros['tipo']);
             });
@@ -348,11 +348,11 @@ class ReporteService
      */
     public function getReporteFinanzas(array $filtros): array
     {
-        $fechaInicio = !empty($filtros['fecha_inicio'])
+        $fechaInicio = ! empty($filtros['fecha_inicio'])
             ? Carbon::parse($filtros['fecha_inicio'])
             : Carbon::now()->startOfMonth();
 
-        $fechaFin = !empty($filtros['fecha_fin'])
+        $fechaFin = ! empty($filtros['fecha_fin'])
             ? Carbon::parse($filtros['fecha_fin'])
             : Carbon::now()->endOfMonth();
 
@@ -416,11 +416,11 @@ class ReporteService
             'clientes' => Cliente::with('persona')
                 ->where('estado', true)
                 ->get()
-                ->map(fn($c) => ['id' => $c->id, 'nombre' => $c->persona->nombres ?? 'N/A']),
+                ->map(fn ($c) => ['id' => $c->id, 'nombre' => $c->persona->nombres ?? 'N/A']),
             'proveedores' => Proveedor::with('persona')
                 ->where('estado', true)
                 ->get()
-                ->map(fn($p) => ['id' => $p->id, 'nombre' => $p->persona->nombres ?? 'N/A']),
+                ->map(fn ($p) => ['id' => $p->id, 'nombre' => $p->persona->nombres ?? 'N/A']),
             'categorias' => Categoria::where('estado', true)->get(['id', 'nombre']),
             'estados_venta' => ['Pendiente', 'Completada', 'Anulada'],
             'estados_compra' => ['Pendiente', 'Completada', 'Anulada'],

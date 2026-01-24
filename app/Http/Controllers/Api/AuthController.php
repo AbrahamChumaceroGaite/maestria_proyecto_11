@@ -32,7 +32,7 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // Verificar si el usuario está activo
-            if (!$user->estado) {
+            if (! $user->estado) {
                 Auth::logout();
 
                 return response()->json([

@@ -119,7 +119,7 @@ class CategoriaController extends Controller
         try {
             $categoria = Categoria::find($id);
 
-            if (!$categoria) {
+            if (! $categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
@@ -144,7 +144,7 @@ class CategoriaController extends Controller
         try {
             $categoria = Categoria::find($id);
 
-            if (!$categoria) {
+            if (! $categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
@@ -153,7 +153,7 @@ class CategoriaController extends Controller
 
             // Validación
             $validator = Validator::make($request->all(), [
-                'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $id,
+                'nombre' => 'required|string|max:100|unique:categorias,nombre,'.$id,
                 'descripcion' => 'nullable|string|max:500',
             ], [
                 'nombre.required' => 'El nombre es obligatorio',
@@ -204,7 +204,7 @@ class CategoriaController extends Controller
         try {
             $categoria = Categoria::find($id);
 
-            if (!$categoria) {
+            if (! $categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
@@ -213,14 +213,14 @@ class CategoriaController extends Controller
 
             DB::beginTransaction();
 
-            $nuevoEstado = !$categoria->estado;
+            $nuevoEstado = ! $categoria->estado;
             $categoria->update(['estado' => $nuevoEstado]);
 
             DB::commit();
 
             $mensaje = $nuevoEstado ? 'Categoría activada exitosamente' : 'Categoría desactivada exitosamente';
 
-            AuditLogger::actualizacion("Cambio de estado categoría ID {$id} a " . ($nuevoEstado ? 'Activo' : 'Inactivo'));
+            AuditLogger::actualizacion("Cambio de estado categoría ID {$id} a ".($nuevoEstado ? 'Activo' : 'Inactivo'));
 
             return response()->json([
                 'success' => true,
@@ -243,7 +243,7 @@ class CategoriaController extends Controller
         try {
             $categoria = Categoria::find($id);
 
-            if (!$categoria) {
+            if (! $categoria) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Categoría no encontrada',
