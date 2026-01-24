@@ -43,7 +43,7 @@ class VentaController extends Controller
 
             $ventas = $request->boolean('all')
                 ? $query->get()
-                : $query->paginate((int) $request->get('per_page', 10));
+                : $query->paginate($request->integer('per_page', 10));
 
             return response()->json([
                 'success' => true,
@@ -74,6 +74,7 @@ class VentaController extends Controller
             $data['porcentaje_impuesto'] ??= 0;
             $data['porcentaje_descuento'] ??= 0;
 
+            /** @var Venta $venta */
             $venta = Venta::create($data);
 
             foreach ($request->detalles as $detalle) {
@@ -139,6 +140,7 @@ class VentaController extends Controller
     public function update(UpdateVentaRequest $request, int $id): JsonResponse
     {
         try {
+            /** @var Venta|null $venta */
             $venta = Venta::find($id);
 
             if (!$venta) {
@@ -196,6 +198,7 @@ class VentaController extends Controller
     public function completar(int $id): JsonResponse
     {
         try {
+            /** @var Venta|null $venta */
             $venta = Venta::with(['detalles.producto', 'cliente'])->find($id);
 
             if (!$venta) {
@@ -225,6 +228,7 @@ class VentaController extends Controller
     public function anular(int $id): JsonResponse
     {
         try {
+            /** @var Venta|null $venta */
             $venta = Venta::with(['detalles.producto', 'cliente'])->find($id);
 
             if (!$venta) {
@@ -254,6 +258,7 @@ class VentaController extends Controller
     public function destroy(int $id): JsonResponse
     {
         try {
+            /** @var Venta|null $venta */
             $venta = Venta::find($id);
 
             if (!$venta) {

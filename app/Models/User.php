@@ -13,10 +13,32 @@ use Laravel\Sanctum\HasApiTokens;
  * Modelo User
  *
  * Usuario del sistema con soporte para roles y permisos.
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $password
+ * @property bool $estado
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property string|null $remember_token
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Rol> $roles
+ * @property-read int|null $roles_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens
+ * @property-read int|null $tokens_count
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read string $nombres_roles
+ *
+ * @method static Builder|User activos()
+ * @method static Builder|User inactivos()
+ * @method static \Database\Factories\UserFactory factory(...$parameters)
  */
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use HasFactory, HasApiTokens, Notifiable;
 
     protected $fillable = [
         'name',
@@ -46,12 +68,9 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELACIONES ELOQUENT
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * @return BelongsToMany<Rol, $this>
+     */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Rol::class, 'rol_usuario', 'user_id', 'rol_id')
@@ -136,7 +155,7 @@ class User extends Authenticatable
     /**
      * Obtiene todos los permisos del usuario a través de sus roles
      *
-     * @return \Illuminate\Database\Eloquent\Collection
+     * @return \Illuminate\Database\Eloquent\Collection<int, Permiso>
      */
     public function getPermisos()
     {

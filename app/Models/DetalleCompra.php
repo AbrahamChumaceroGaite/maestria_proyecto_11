@@ -25,9 +25,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Compra $compra Relación con compra
  * @property-read Producto $producto Relación con producto
  * @property-read float $precio_base Precio base sin descuento
+ * @method static \Database\Factories\DetalleCompraFactory factory(...$parameters)
  */
 class DetalleCompra extends Model
 {
+    /** @use HasFactory<\Database\Factories\DetalleCompraFactory> */
     use HasFactory;
 
     /**
@@ -40,7 +42,7 @@ class DetalleCompra extends Model
     /**
      * Atributos asignables en masa
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'compra_id',
@@ -70,7 +72,7 @@ class DetalleCompra extends Model
     /**
      * Atributos computados agregados a JSON/array
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $appends = [
         'precio_base',

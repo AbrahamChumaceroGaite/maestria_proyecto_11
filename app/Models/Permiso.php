@@ -12,9 +12,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * Representa un permiso del sistema.
  * Un permiso es una acción específica sobre un módulo.
+ *
+ * @property int $id
+ * @property string $codigo
+ * @property string $nombre
+ * @property string $modulo
+ * @property string $descripcion
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Rol> $roles
+ * @property-read int|null $roles_count
+ *
+ * @method static Builder|Permiso porModulo(string $modulo)
+ * @method static \Database\Factories\PermisoFactory factory(...$parameters)
  */
 class Permiso extends Model
 {
+    /** @use HasFactory<\Database\Factories\PermisoFactory> */
     use HasFactory;
 
     protected $table = 'permisos';
@@ -56,12 +70,9 @@ class Permiso extends Model
     |--------------------------------------------------------------------------
     */
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELACIONES ELOQUENT
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * @return BelongsToMany<Rol, $this>
+     */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Rol::class, 'rol_permiso', 'permiso_id', 'rol_id')
@@ -87,6 +98,8 @@ class Permiso extends Model
 
     /**
      * Obtiene todos los módulos disponibles
+     *
+     * @return array<string, string>
      */
     public static function getModulos(): array
     {
@@ -105,6 +118,8 @@ class Permiso extends Model
 
     /**
      * Obtiene permisos agrupados por módulo
+     *
+     * @return array<string, mixed>
      */
     public static function agrupadosPorModulo(): array
     {

@@ -8,26 +8,23 @@ use Illuminate\Support\Facades\Request;
 
 class AuditLogger
 {
-
     /**
      * Registra una acción en el log con formato detallado.
-     *
-     * @param string $tipo
-     * @param string $nivel
-     * @param string $descripcion
-     * @param \Throwable|null $exception
-     * @return void
      */
-    public static function log(string $tipo, string $nivel, string $descripcion, $exception = null): void
+    /**
+     * Registra una acción en el log con formato detallado.
+     */
+    public static function log(string $tipo, string $nivel, string $descripcion, ?\Throwable $exception = null): void
     {
         try {
-            /** @var \App\Models\User|null $user */
-            $userAuth = Auth::user();
-            $userName = Auth::check() && $userAuth
-                ? $userAuth->name . ' (' . $userAuth->email . ')'
+            /** @var \App\Models\User|null $userObj */
+            $userObj = Auth::user();
+
+            $user = Auth::check() && $userObj
+                ? $userObj->name . ' (' . $userObj->email . ')'
                 : 'Invitado';
 
-            $ip = Request::ip() ?? '0.0.0.0';
+            $ip = Request::ip();
             $url = Request::fullUrl();
             $fecha = now()->format('Y-m-d H:i:s');
 
@@ -36,7 +33,7 @@ class AuditLogger
             $mensaje .= "\nTIPO: " . strtoupper($tipo);
             $mensaje .= "\nNIVEL: " . $nivel;
             $mensaje .= "\nDESCRIPCIÓN: " . $descripcion;
-            $mensaje .= "\nUSUARIO: " . $userName;
+            $mensaje .= "\nUSUARIO: " . $user;
             $mensaje .= "\nIP ORIGEN: " . $ip;
             $mensaje .= "\nUBICACIÓN: " . $url;
 
@@ -62,7 +59,7 @@ class AuditLogger
         self::log('CONSULTA', 'info', $descripcion);
     }
 
-    public static function insercion(string $descripcion, $datos = null): void
+    public static function insercion(string $descripcion, mixed $datos = null): void
     {
         $desc = $descripcion;
         if ($datos) {
@@ -71,7 +68,7 @@ class AuditLogger
         self::log('INSERCIÓN', 'success', $desc);
     }
 
-    public static function actualizacion(string $descripcion, $cambios = null): void
+    public static function actualizacion(string $descripcion, mixed $cambios = null): void
     {
         $desc = $descripcion;
         if ($cambios) {
@@ -80,7 +77,7 @@ class AuditLogger
         self::log('ACTUALIZACIÓN', 'info', $desc);
     }
 
-    public static function eliminacion(string $descripcion, $id = null): void
+    public static function eliminacion(string $descripcion, ?string $id = null): void
     {
         $desc = $descripcion;
         if ($id) {
@@ -89,7 +86,7 @@ class AuditLogger
         self::log('ELIMINACIÓN', 'warning', $desc);
     }
 
-    public static function error(string $descripcion, $exception = null): void
+    public static function error(string $descripcion, ?\Throwable $exception = null): void
     {
         self::log('ERROR', 'error', $descripcion, $exception);
     }
@@ -99,4 +96,3 @@ class AuditLogger
         self::log('LOGIN', 'info', $descripcion);
     }
 }
-

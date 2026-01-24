@@ -9,9 +9,8 @@ parameters:
 
     level: 6
 
-    ignoreErrors:
-        - '#PHPDoc tag @var#'
-
     excludePaths:
         - ./*/*/FileToBeExcluded.php
 
+    ignoreErrors:
+        - '#PHPDoc tag @var#'

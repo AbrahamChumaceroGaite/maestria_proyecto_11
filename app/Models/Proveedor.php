@@ -54,15 +54,18 @@ use Illuminate\Support\Facades\DB;
  * @property-read string $calificacion_texto Texto de la calificación (Excelente, Bueno, etc.)
  * @property-read Persona $persona Relación con persona
  *
- * @method static \Illuminate\Database\Eloquent\Builder|Proveedor activos() Scope para filtrar proveedores activos
- * @method static \Illuminate\Database\Eloquent\Builder|Proveedor porTipo(string $tipo) Scope para filtrar por tipo de proveedor
- * @method static \Illuminate\Database\Eloquent\Builder|Proveedor porCalificacion(int $calificacion) Scope para filtrar por calificación
- * @method static \Illuminate\Database\Eloquent\Builder|Proveedor porRubro(string $rubro) Scope para filtrar por rubro
- * @method static \Illuminate\Database\Eloquent\Builder|Proveedor conCredito() Scope para proveedores con crédito disponible
- * @method static \Illuminate\Database\Eloquent\Builder|Proveedor mejorCalificados() Scope para proveedores con calificación >= 4
+ * @method static Builder|Proveedor activos() Scope para filtrar proveedores activos
+ * @method static Builder|Proveedor porTipo(string $tipo) Scope para filtrar por tipo de proveedor
+ * @method static Builder|Proveedor porCalificacion(int $calificacion) Scope para filtrar por calificación
+ * @method static Builder|Proveedor porRubro(string $rubro) Scope para filtrar por rubro
+ * @method static Builder|Proveedor conCredito() Scope para proveedores con crédito disponible
+ * @method static Builder|Proveedor mejorCalificados() Scope para proveedores con calificación >= 4
+ * @method static Builder|Proveedor conPersona() Scope para cargar persona
+ * @method static \Database\Factories\ProveedorFactory factory(...$parameters)
  */
 class Proveedor extends Model
 {
+    /** @use HasFactory<\Database\Factories\ProveedorFactory> */
     use HasFactory, SoftDeletes;
 
     /**
@@ -80,7 +83,7 @@ class Proveedor extends Model
      * No incluye campos de auditoría (created_by, updated_by, deleted_by)
      * ya que se manejan mediante observadores o middleware.
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'persona_id',          // ID de la persona asociada
@@ -138,7 +141,7 @@ class Proveedor extends Model
      * IMPORTANTE: Puede afectar rendimiento en consultas masivas.
      * Considerar usar solo cuando sea necesario en APIs.
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $appends = [
         'credito_disponible',          // Crédito disponible calculado
@@ -371,8 +374,8 @@ class Proveedor extends Model
     {
         return DB::transaction(function () {
             // Obtener el último proveedor creado con bloqueo
-            /** @var Proveedor|null $ultimo */
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
+            /** @var Proveedor|null $ultimo */
 
             // Extraer número del código y sumar 1
             $numero = $ultimo ? (int) substr($ultimo->codigo, \strlen(self::CODIGO_PREFIJO)) + 1 : 1;
@@ -446,7 +449,7 @@ class Proveedor extends Model
     public function liberarCredito(float $monto): bool
     {
         // Decrementar crédito usado, asegurando que no sea negativo
-        $this->credito_usado = max(0, $this->credito_usado - $monto);
+        $this->credito_usado = max(0.0, $this->credito_usado - $monto);
 
         return $this->save();
     }
@@ -462,11 +465,11 @@ class Proveedor extends Model
      *
      * Debe llamarse cada vez que se confirma una orden de compra
      *
-     * @param \Carbon\Carbon|string|null $fecha Fecha de la compra (default: hoy)
+     * @param \Illuminate\Support\Carbon|string|null $fecha Fecha de la compra (default: hoy)
      */
     public function actualizarUltimaCompra($fecha = null): bool
     {
-        $this->ultima_compra = $fecha ?? now();
+        $this->ultima_compra = $fecha ? \Illuminate\Support\Carbon::parse($fecha) : now();
 
         return $this->save();
     }

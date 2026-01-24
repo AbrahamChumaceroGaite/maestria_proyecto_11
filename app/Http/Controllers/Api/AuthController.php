@@ -87,11 +87,9 @@ class AuthController extends Controller
      */
     public function logout(Request $request): \Illuminate\Http\JsonResponse
     {
-        /** @var \App\Models\User|null $user */
         $user = $request->user();
         if ($user) {
             AuditLogger::log('LOGOUT', 'info', "Usuario {$user->email} cerró sesión.");
-            // @phpstan-ignore-next-line
             $user->currentAccessToken()->delete();
         }
 

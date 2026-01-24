@@ -33,20 +33,25 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $observaciones
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
  * @property-read Proveedor $proveedor Relación con proveedor
- * @property-read \Illuminate\Database\Eloquent\Collection|DetalleCompra[] $detalles Detalles de la compra
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, DetalleCompra> $detalles Detalles de la compra
  * @property-read int $cantidad_items Cantidad de ítems en la compra
  * @property-read bool $es_credito Si la compra es a crédito
  * @property-read bool $puede_editarse Si la compra puede modificarse
  *
- * @method static \Illuminate\Database\Eloquent\Builder|Compra pendientes() Scope para compras pendientes
- * @method static \Illuminate\Database\Eloquent\Builder|Compra completadas() Scope para compras completadas
- * @method static \Illuminate\Database\Eloquent\Builder|Compra anuladas() Scope para compras anuladas
- * @method static \Illuminate\Database\Eloquent\Builder|Compra porProveedor(int $proveedorId) Scope para filtrar por proveedor
- * @method static \Illuminate\Database\Eloquent\Builder|Compra entreFechas(string $desde, string $hasta) Scope para filtrar por rango de fechas
+ * @method static Builder|Compra pendientes() Scope para compras pendientes
+ * @method static Builder|Compra completadas() Scope para compras completadas
+ * @method static Builder|Compra anuladas() Scope para compras anuladas
+ * @method static Builder|Compra porProveedor(int $proveedorId) Scope para filtrar por proveedor
+ * @method static Builder|Compra entreFechas(string $desde, string $hasta) Scope para filtrar por rango de fechas
+ * @method static Builder|Compra conRelaciones() Scope para incluir relaciones
+ * @method static \Database\Factories\CompraFactory factory(...$parameters)
  */
 class Compra extends Model
 {
+    /** @use HasFactory<\Database\Factories\CompraFactory> */
     use HasFactory;
 
     /**
@@ -59,7 +64,7 @@ class Compra extends Model
     /**
      * Atributos asignables en masa
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'proveedor_id',
@@ -104,7 +109,7 @@ class Compra extends Model
     /**
      * Atributos computados agregados a JSON/array
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $appends = [
         'cantidad_items',
@@ -264,8 +269,8 @@ class Compra extends Model
     public static function generarCodigo(): string
     {
         return DB::transaction(function () {
-            /** @var Compra|null $ultimo */
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
+            /** @var Compra|null $ultimo */
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
             return self::CODIGO_PREFIJO . str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
@@ -329,6 +334,7 @@ class Compra extends Model
         return DB::transaction(function () {
             // Actualizar stock de productos
             foreach ($this->detalles as $detalle) {
+                /** @var Producto $producto */
                 $producto = $detalle->producto;
                 $producto->stock += $detalle->cantidad;
                 $producto->save();
@@ -340,7 +346,11 @@ class Compra extends Model
             }
 
             // Actualizar datos del proveedor
-            $this->proveedor->actualizarUltimaCompra($this->fecha_compra);
+            if ($this->fecha_compra) {
+                $this->proveedor->actualizarUltimaCompra($this->fecha_compra->format('Y-m-d'));
+            } else {
+                $this->proveedor->actualizarUltimaCompra();
+            }
             $this->proveedor->incrementarTotalCompras($this->total);
 
             // Cambiar estado
@@ -368,6 +378,7 @@ class Compra extends Model
             if ($this->estado === self::ESTADO_COMPLETADA) {
                 // Revertir stock de productos
                 foreach ($this->detalles as $detalle) {
+                    /** @var Producto $producto */
                     $producto = $detalle->producto;
                     $producto->stock -= $detalle->cantidad;
                     $producto->save();

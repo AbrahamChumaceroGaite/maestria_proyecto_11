@@ -37,10 +37,10 @@ class CategoriaController extends Controller
             $query->orderBy($sortBy, $sortOrder);
 
             // Paginación o todos los registros
-            if ($request->has('all') && $request->all == 'true') {
+            if ($request->boolean('all')) {
                 $categorias = $query->get();
             } else {
-                $perPage = (int) $request->get('per_page', 10);
+                $perPage = $request->integer('per_page', 10);
                 $categorias = $query->paginate($perPage);
             }
 
@@ -114,10 +114,9 @@ class CategoriaController extends Controller
         }
     }
 
-    public function show($id): \Illuminate\Http\JsonResponse
+    public function show(string|int $id): \Illuminate\Http\JsonResponse
     {
         try {
-            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
             if (!$categoria) {
@@ -140,10 +139,9 @@ class CategoriaController extends Controller
         }
     }
 
-    public function update(Request $request, $id): \Illuminate\Http\JsonResponse
+    public function update(Request $request, string|int $id): \Illuminate\Http\JsonResponse
     {
         try {
-            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
             if (!$categoria) {
@@ -201,10 +199,9 @@ class CategoriaController extends Controller
         }
     }
 
-    public function toggleEstado($id): \Illuminate\Http\JsonResponse
+    public function toggleEstado(string|int $id): \Illuminate\Http\JsonResponse
     {
         try {
-            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
             if (!$categoria) {
@@ -241,10 +238,9 @@ class CategoriaController extends Controller
         }
     }
 
-    public function destroy($id): \Illuminate\Http\JsonResponse
+    public function destroy(string|int $id): \Illuminate\Http\JsonResponse
     {
         try {
-            /** @var \App\Models\Categoria|null $categoria */
             $categoria = Categoria::find($id);
 
             if (!$categoria) {

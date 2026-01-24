@@ -18,6 +18,8 @@ class ReporteService
 {
     /**
      * Obtener estadísticas del dashboard
+     *
+     * @return array<string, mixed>
      */
     public function getDashboardStats(): array
     {
@@ -141,24 +143,27 @@ class ReporteService
 
     /**
      * Reporte de ventas
+     *
+     * @param array<string, mixed> $filtros
+     * @return array<string, mixed>
      */
     public function getReporteVentas(array $filtros): array
     {
         $query = Venta::with(['cliente.persona', 'detalles.producto']);
 
-        if (! empty($filtros['fecha_inicio'])) {
+        if (!empty($filtros['fecha_inicio'])) {
             $query->whereDate('fecha_venta', '>=', $filtros['fecha_inicio']);
         }
 
-        if (! empty($filtros['fecha_fin'])) {
+        if (!empty($filtros['fecha_fin'])) {
             $query->whereDate('fecha_venta', '<=', $filtros['fecha_fin']);
         }
 
-        if (! empty($filtros['estado'])) {
+        if (!empty($filtros['estado'])) {
             $query->where('estado', $filtros['estado']);
         }
 
-        if (! empty($filtros['cliente_id'])) {
+        if (!empty($filtros['cliente_id'])) {
             $query->where('cliente_id', $filtros['cliente_id']);
         }
 
@@ -183,24 +188,27 @@ class ReporteService
 
     /**
      * Reporte de compras
+     *
+     * @param array<string, mixed> $filtros
+     * @return array<string, mixed>
      */
     public function getReporteCompras(array $filtros): array
     {
         $query = Compra::with(['proveedor.persona', 'detalles.producto']);
 
-        if (! empty($filtros['fecha_inicio'])) {
+        if (!empty($filtros['fecha_inicio'])) {
             $query->whereDate('fecha_compra', '>=', $filtros['fecha_inicio']);
         }
 
-        if (! empty($filtros['fecha_fin'])) {
+        if (!empty($filtros['fecha_fin'])) {
             $query->whereDate('fecha_compra', '<=', $filtros['fecha_fin']);
         }
 
-        if (! empty($filtros['estado'])) {
+        if (!empty($filtros['estado'])) {
             $query->where('estado', $filtros['estado']);
         }
 
-        if (! empty($filtros['proveedor_id'])) {
+        if (!empty($filtros['proveedor_id'])) {
             $query->where('proveedor_id', $filtros['proveedor_id']);
         }
 
@@ -225,16 +233,19 @@ class ReporteService
 
     /**
      * Reporte de inventario
+     *
+     * @param array<string, mixed> $filtros
+     * @return array<string, mixed>
      */
     public function getReporteInventario(array $filtros): array
     {
         $query = Producto::with('categoria');
 
-        if (! empty($filtros['categoria_id'])) {
+        if (!empty($filtros['categoria_id'])) {
             $query->where('categoria_id', $filtros['categoria_id']);
         }
 
-        if (! empty($filtros['stock_bajo']) && $filtros['stock_bajo']) {
+        if (!empty($filtros['stock_bajo']) && $filtros['stock_bajo']) {
             $query->whereRaw('stock <= stock_minimo');
         }
 
@@ -246,10 +257,10 @@ class ReporteService
 
         $resumen = [
             'total_productos' => $productos->count(),
-            'valor_inventario' => $productos->sum(fn ($p) => $p->stock * $p->precio_compra),
-            'valor_venta' => $productos->sum(fn ($p) => $p->stock * $p->precio_venta),
+            'valor_inventario' => $productos->sum(fn($p) => $p->stock * $p->precio_compra),
+            'valor_venta' => $productos->sum(fn($p) => $p->stock * $p->precio_venta),
             'productos_sin_stock' => $productos->where('stock', 0)->count(),
-            'productos_stock_bajo' => $productos->filter(fn ($p) => $p->stock <= $p->stock_minimo)->count(),
+            'productos_stock_bajo' => $productos->filter(fn($p) => $p->stock <= $p->stock_minimo)->count(),
         ];
 
         return [
@@ -263,12 +274,15 @@ class ReporteService
 
     /**
      * Reporte de clientes
+     *
+     * @param array<string, mixed> $filtros
+     * @return array<string, mixed>
      */
     public function getReporteClientes(array $filtros): array
     {
         $query = Cliente::with('persona');
 
-        if (! empty($filtros['tipo'])) {
+        if (!empty($filtros['tipo'])) {
             $query->whereHas('persona', function ($q) use ($filtros) {
                 $q->where('tipo_documento', $filtros['tipo']);
             });
@@ -280,36 +294,45 @@ class ReporteService
 
         $clientes = $query->orderBy('created_at', 'desc')->get();
 
-        // Agregar estadísticas de compras por cliente
-        foreach ($clientes as $cliente) {
-            $cliente->total_compras = Venta::where('cliente_id', $cliente->id)
+        $clientesData = $clientes->map(function ($cliente) {
+            $totalCompras = Venta::where('cliente_id', $cliente->id)
                 ->where('estado', 'Completada')
                 ->sum('total');
-            $cliente->cantidad_compras = Venta::where('cliente_id', $cliente->id)
+            $cantidadCompras = Venta::where('cliente_id', $cliente->id)
                 ->where('estado', 'Completada')
                 ->count();
-        }
+
+            $data = $cliente->toArray();
+            $data['total_compras'] = $totalCompras;
+            $data['cantidad_compras'] = $cantidadCompras;
+            $data['persona'] = $cliente->persona ? $cliente->persona->toArray() : null;
+
+            return $data;
+        });
 
         return [
             'titulo' => 'Reporte de Clientes',
             'fecha_generacion' => Carbon::now()->format('d/m/Y H:i'),
             'filtros' => $filtros,
-            'clientes' => $clientes,
+            'clientes' => $clientesData,
             'resumen' => [
                 'total_clientes' => $clientes->count(),
-                'total_ventas' => $clientes->sum('total_compras'),
+                'total_ventas' => $clientesData->sum('total_compras'),
             ],
         ];
     }
 
     /**
      * Reporte de proveedores
+     *
+     * @param array<string, mixed> $filtros
+     * @return array<string, mixed>
      */
     public function getReporteProveedores(array $filtros): array
     {
         $query = Proveedor::with('persona');
 
-        if (! empty($filtros['tipo'])) {
+        if (!empty($filtros['tipo'])) {
             $query->whereHas('persona', function ($q) use ($filtros) {
                 $q->where('tipo_documento', $filtros['tipo']);
             });
@@ -321,38 +344,47 @@ class ReporteService
 
         $proveedores = $query->orderBy('created_at', 'desc')->get();
 
-        // Agregar estadísticas de compras por proveedor
-        foreach ($proveedores as $proveedor) {
-            $proveedor->total_compras = Compra::where('proveedor_id', $proveedor->id)
+        $proveedoresData = $proveedores->map(function ($proveedor) {
+            $totalCompras = Compra::where('proveedor_id', $proveedor->id)
                 ->where('estado', 'Completada')
                 ->sum('total');
-            $proveedor->cantidad_compras = Compra::where('proveedor_id', $proveedor->id)
+            $cantidadCompras = Compra::where('proveedor_id', $proveedor->id)
                 ->where('estado', 'Completada')
                 ->count();
-        }
+
+            $data = $proveedor->toArray();
+            $data['total_compras'] = $totalCompras;
+            $data['cantidad_compras'] = $cantidadCompras;
+            $data['persona'] = $proveedor->persona ? $proveedor->persona->toArray() : null;
+
+            return $data;
+        });
 
         return [
             'titulo' => 'Reporte de Proveedores',
             'fecha_generacion' => Carbon::now()->format('d/m/Y H:i'),
             'filtros' => $filtros,
-            'proveedores' => $proveedores,
+            'proveedores' => $proveedoresData,
             'resumen' => [
                 'total_proveedores' => $proveedores->count(),
-                'total_compras' => $proveedores->sum('total_compras'),
+                'total_compras' => $proveedoresData->sum('total_compras'),
             ],
         ];
     }
 
     /**
      * Reporte financiero
+     *
+     * @param array<string, mixed> $filtros
+     * @return array<string, mixed>
      */
     public function getReporteFinanzas(array $filtros): array
     {
-        $fechaInicio = ! empty($filtros['fecha_inicio'])
+        $fechaInicio = !empty($filtros['fecha_inicio'])
             ? Carbon::parse($filtros['fecha_inicio'])
             : Carbon::now()->startOfMonth();
 
-        $fechaFin = ! empty($filtros['fecha_fin'])
+        $fechaFin = !empty($filtros['fecha_fin'])
             ? Carbon::parse($filtros['fecha_fin'])
             : Carbon::now()->endOfMonth();
 
@@ -409,6 +441,8 @@ class ReporteService
 
     /**
      * Obtener datos para filtros
+     *
+     * @return array<string, mixed>
      */
     public function getFiltrosData(): array
     {
@@ -416,11 +450,11 @@ class ReporteService
             'clientes' => Cliente::with('persona')
                 ->where('estado', true)
                 ->get()
-                ->map(fn ($c) => ['id' => $c->id, 'nombre' => $c->persona->nombres ?? 'N/A']),
+                ->map(fn($c) => ['id' => $c->id, 'nombre' => $c->persona->nombres ?? 'N/A']),
             'proveedores' => Proveedor::with('persona')
                 ->where('estado', true)
                 ->get()
-                ->map(fn ($p) => ['id' => $p->id, 'nombre' => $p->persona->nombres ?? 'N/A']),
+                ->map(fn($p) => ['id' => $p->id, 'nombre' => $p->persona->nombres ?? 'N/A']),
             'categorias' => Categoria::where('estado', true)->get(['id', 'nombre']),
             'estados_venta' => ['Pendiente', 'Completada', 'Anulada'],
             'estados_compra' => ['Pendiente', 'Completada', 'Anulada'],

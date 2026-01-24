@@ -12,9 +12,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * Representa un rol del sistema que agrupa permisos.
  * Los usuarios pueden tener múltiples roles.
+ *
+ * @property int $id
+ * @property string $codigo
+ * @property string $nombre
+ * @property string $descripcion
+ * @property bool $estado
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Permiso> $permisos
+ * @property-read int|null $permisos_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $usuarios
+ * @property-read int|null $usuarios_count
+ * @property-read int $cantidad_permisos
+ * @property-read int $cantidad_usuarios
+ *
+ * @method static Builder|Rol activos()
+ * @method static Builder|Rol inactivos()
+ * @method static \Database\Factories\RolFactory factory(...$parameters)
  */
 class Rol extends Model
 {
+    /** @use HasFactory<\Database\Factories\RolFactory> */
     use HasFactory;
 
     protected $table = 'roles';
@@ -45,18 +64,18 @@ class Rol extends Model
     |--------------------------------------------------------------------------
     */
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELACIONES ELOQUENT
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * @return BelongsToMany<Permiso, $this>
+     */
     public function permisos(): BelongsToMany
     {
         return $this->belongsToMany(Permiso::class, 'rol_permiso', 'rol_id', 'permiso_id')
             ->withTimestamps();
     }
 
+    /**
+     * @return BelongsToMany<User, $this>
+     */
     public function usuarios(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'rol_usuario', 'rol_id', 'user_id')
@@ -104,9 +123,10 @@ class Rol extends Model
     public static function generarCodigo(): string
     {
         $ultimo = self::orderBy('id', 'desc')->first();
+        /** @var Rol|null $ultimo */
         $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
-        return self::CODIGO_PREFIJO . str_pad($numero, 4, '0', STR_PAD_LEFT);
+        return self::CODIGO_PREFIJO . str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
     }
 
     /*

@@ -37,13 +37,16 @@ use Illuminate\Support\Facades\DB;
  * @property-read Persona $persona Relación con persona
  * @property-read \Illuminate\Database\Eloquent\Collection|Venta[] $ventas Ventas del cliente
  *
- * @method static \Illuminate\Database\Eloquent\Builder|Cliente activos() Scope para filtrar clientes activos
- * @method static \Illuminate\Database\Eloquent\Builder|Cliente vip() Scope para filtrar clientes VIP
- * @method static \Illuminate\Database\Eloquent\Builder|Cliente porTipo(string $tipo) Scope para filtrar por tipo de cliente
- * @method static \Illuminate\Database\Eloquent\Builder|Cliente conCredito() Scope para clientes con crédito disponible
+ * @method static Builder|Cliente activos() Scope para filtrar clientes activos
+ * @method static Builder|Cliente vip() Scope para filtrar clientes VIP
+ * @method static Builder|Cliente porTipo(string $tipo) Scope para filtrar por tipo de cliente
+ * @method static Builder|Cliente conCredito() Scope para clientes con crédito disponible
+ * @method static Builder|Cliente conPersona() Scope para cargar persona
+ * @method static \Database\Factories\ClienteFactory factory(...$parameters)
  */
 class Cliente extends Model
 {
+    /** @use HasFactory<\Database\Factories\ClienteFactory> */
     use HasFactory;
 
     /**
@@ -59,7 +62,7 @@ class Cliente extends Model
      * Define los campos que pueden ser llenados mediante asignación masiva
      * para protección contra vulnerabilidades de asignación masiva
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'persona_id',          // ID de la persona asociada
@@ -103,7 +106,7 @@ class Cliente extends Model
      * Estos accessors se incluyen automáticamente en JSON/array
      * NOTA: Puede afectar rendimiento en consultas masivas
      *
-     * @var array<string>
+     * @var array<int, string>
      */
     protected $appends = [
         'credito_disponible',          // Crédito disponible calculado
@@ -277,6 +280,7 @@ class Cliente extends Model
         return DB::transaction(function () {
             // Obtener el último cliente creado
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
+            /** @var Cliente|null $ultimo */
 
             // Extraer número del código y sumar 1
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
@@ -349,7 +353,7 @@ class Cliente extends Model
     public function liberarCredito(float $monto): bool
     {
         // Decrementar crédito usado, asegurando que no sea negativo
-        $this->credito_usado = max(0, $this->credito_usado - $monto);
+        $this->credito_usado = max(0.0, $this->credito_usado - $monto);
 
         return $this->save();
     }
@@ -359,11 +363,11 @@ class Cliente extends Model
      *
      * Debe llamarse cada vez que se confirma una venta
      *
-     * @param \Carbon\Carbon|string|null $fecha Fecha de la compra (default: hoy)
+     * @param \Illuminate\Support\Carbon|string|null $fecha Fecha de la compra (default: hoy)
      */
     public function actualizarUltimaCompra($fecha = null): bool
     {
-        $this->ultima_compra = $fecha ?? now();
+        $this->ultima_compra = $fecha ? \Illuminate\Support\Carbon::parse($fecha) : now();
 
         return $this->save();
     }

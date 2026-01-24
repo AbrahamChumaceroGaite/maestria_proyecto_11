@@ -11,9 +11,6 @@ class UpdateProductoRequest extends FormRequest
         return true;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
         $id = $this->route('id') ?? $this->route('producto');
@@ -32,9 +29,6 @@ class UpdateProductoRequest extends FormRequest
         ];
     }
 
-    /**
-     * @return array<string, string>
-     */
     public function messages(): array
     {
         return [

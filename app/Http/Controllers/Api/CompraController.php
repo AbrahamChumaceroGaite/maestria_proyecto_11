@@ -43,7 +43,7 @@ class CompraController extends Controller
 
             $compras = $request->boolean('all')
                 ? $query->get()
-                : $query->paginate((int) $request->get('per_page', 10));
+                : $query->paginate($request->integer('per_page', 10));
 
             return response()->json([
                 'success' => true,
@@ -74,6 +74,7 @@ class CompraController extends Controller
             $data['porcentaje_impuesto'] ??= 0;
             $data['porcentaje_descuento'] ??= 0;
 
+            /** @var Compra $compra */
             $compra = Compra::create($data);
 
             foreach ($request->detalles as $detalle) {
@@ -139,6 +140,7 @@ class CompraController extends Controller
     public function update(UpdateCompraRequest $request, int $id): JsonResponse
     {
         try {
+            /** @var Compra|null $compra */
             $compra = Compra::find($id);
 
             if (!$compra) {
@@ -196,6 +198,7 @@ class CompraController extends Controller
     public function completar(int $id): JsonResponse
     {
         try {
+            /** @var Compra|null $compra */
             $compra = Compra::with(['detalles.producto', 'proveedor'])->find($id);
 
             if (!$compra) {
@@ -225,6 +228,7 @@ class CompraController extends Controller
     public function anular(int $id): JsonResponse
     {
         try {
+            /** @var Compra|null $compra */
             $compra = Compra::with(['detalles.producto', 'proveedor'])->find($id);
 
             if (!$compra) {
@@ -254,6 +258,7 @@ class CompraController extends Controller
     public function destroy(int $id): JsonResponse
     {
         try {
+            /** @var Compra|null $compra */
             $compra = Compra::find($id);
 
             if (!$compra) {

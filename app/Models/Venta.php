@@ -31,11 +31,27 @@ use Illuminate\Support\Facades\DB;
  * @property float $total
  * @property string $estado
  * @property string|null $observaciones
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
  * @property-read Cliente $cliente Relación con cliente
- * @property-read \Illuminate\Database\Eloquent\Collection|DetalleVenta[] $detalles Detalles de la venta
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, DetalleVenta> $detalles Detalles de la venta
+ * @property-read int $cantidad_items
+ * @property-read bool $es_credito
+ * @property-read bool $puede_editarse
+ *
+ * @method static Builder|Venta pendientes()
+ * @method static Builder|Venta completadas()
+ * @method static Builder|Venta anuladas()
+ * @method static Builder|Venta porCliente(int $clienteId)
+ * @method static Builder|Venta entreFechas(string $desde, string $hasta)
+ * @method static Builder|Venta conRelaciones()
+ * @method static \Database\Factories\VentaFactory factory(...$parameters)
  */
 class Venta extends Model
 {
+    /** @use HasFactory<\Database\Factories\VentaFactory> */
     use HasFactory;
 
     protected $table = 'ventas';
@@ -60,6 +76,9 @@ class Venta extends Model
         'updated_by',
     ];
 
+    /**
+     * @var array<string, string>
+     */
     protected $casts = [
         'fecha_venta' => 'date',
         'fecha_vencimiento' => 'date',
@@ -184,8 +203,8 @@ class Venta extends Model
     public static function generarCodigo(): string
     {
         return DB::transaction(function () {
-            /** @var Venta|null $ultimo */
             $ultimo = self::lockForUpdate()->orderBy('id', 'desc')->first();
+            /** @var Venta|null $ultimo */
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
             return self::CODIGO_PREFIJO . str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
@@ -232,6 +251,7 @@ class Venta extends Model
         return DB::transaction(function () {
             // Reducir stock de productos
             foreach ($this->detalles as $detalle) {
+                /** @var Producto $producto */
                 $producto = $detalle->producto;
 
                 // Validar stock suficiente
@@ -253,7 +273,11 @@ class Venta extends Model
 
             // Actualizar datos del cliente (si el modelo tiene estos métodos)
             if (method_exists($this->cliente, 'actualizarUltimaCompra')) {
-                $this->cliente->actualizarUltimaCompra($this->fecha_venta);
+                if ($this->fecha_venta) {
+                    $this->cliente->actualizarUltimaCompra($this->fecha_venta->format('Y-m-d'));
+                } else {
+                    $this->cliente->actualizarUltimaCompra();
+                }
             }
             if (method_exists($this->cliente, 'incrementarTotalCompras')) {
                 $this->cliente->incrementarTotalCompras($this->total);
@@ -280,6 +304,7 @@ class Venta extends Model
             if ($this->estado === self::ESTADO_COMPLETADA) {
                 // Devolver stock de productos
                 foreach ($this->detalles as $detalle) {
+                    /** @var Producto $producto */
                     $producto = $detalle->producto;
                     $producto->stock += $detalle->cantidad;
                     $producto->save();

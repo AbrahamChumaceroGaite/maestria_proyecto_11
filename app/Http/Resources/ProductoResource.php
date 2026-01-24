@@ -5,14 +5,8 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * @mixin \App\Models\Producto
- */
 class ProductoResource extends JsonResource
 {
-    /**
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
@@ -22,8 +16,8 @@ class ProductoResource extends JsonResource
             'descripcion' => $this->descripcion,
             'categoria_id' => $this->categoria_id,
             'categoria' => new CategoriaResource($this->whenLoaded('categoria')),
-            'precio_compra' => (float) $this->precio_compra,
-            'precio_venta' => (float) $this->precio_venta,
+            'precio_compra' => $this->precio_compra,
+            'precio_venta' => $this->precio_venta,
             'stock' => $this->stock,
             'stock_minimo' => $this->stock_minimo,
             'unidad_medida' => $this->unidad_medida,

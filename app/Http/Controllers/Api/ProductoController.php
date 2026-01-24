@@ -23,9 +23,9 @@ class ProductoController extends Controller
     {
         try {
             $query = Producto::with('categoria')
-                ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->estado))
-                ->when($request->filled('categoria_id'), fn ($q) => $q->where('categoria_id', $request->categoria_id))
-                ->when($request->boolean('stock_bajo'), fn ($q) => $q->stockBajo())
+                ->when($request->filled('estado'), fn($q) => $q->where('estado', $request->estado))
+                ->when($request->filled('categoria_id'), fn($q) => $q->where('categoria_id', $request->categoria_id))
+                ->when($request->boolean('stock_bajo'), fn($q) => $q->stockBajo())
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $search = $request->search;
                     $q->where(function ($subQ) use ($search) {
@@ -38,7 +38,7 @@ class ProductoController extends Controller
 
             $productos = $request->boolean('all')
                 ? $query->get()
-                : $query->paginate($request->get('per_page', 10));
+                : $query->paginate($request->integer('per_page', 10));
 
             return response()->json([
                 'success' => true,
@@ -68,8 +68,10 @@ class ProductoController extends Controller
 
             if ($request->hasFile('imagen')) {
                 $imagen = $request->file('imagen');
-                $nombreImagen = time().'_'.$imagen->getClientOriginalName();
-                $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
+                if ($imagen) {
+                    $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
+                    $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
+                }
             }
 
             $producto = Producto::create($data);
@@ -98,12 +100,12 @@ class ProductoController extends Controller
     /**
      * Mostrar un producto específico
      */
-    public function show($id): JsonResponse
+    public function show(string|int $id): JsonResponse
     {
         try {
             $producto = Producto::with('categoria')->find($id);
 
-            if (! $producto) {
+            if (!$producto) {
                 return response()->json(['success' => false, 'message' => 'Producto no encontrado'], 404);
             }
 
@@ -123,12 +125,12 @@ class ProductoController extends Controller
     /**
      * Actualizar producto
      */
-    public function update(UpdateProductoRequest $request, $id): JsonResponse
+    public function update(UpdateProductoRequest $request, string|int $id): JsonResponse
     {
         try {
             $producto = Producto::find($id);
 
-            if (! $producto) {
+            if (!$producto) {
                 return response()->json(['success' => false, 'message' => 'Producto no encontrado'], 404);
             }
 
@@ -143,8 +145,10 @@ class ProductoController extends Controller
                 }
 
                 $imagen = $request->file('imagen');
-                $nombreImagen = time().'_'.$imagen->getClientOriginalName();
-                $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
+                if ($imagen) {
+                    $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
+                    $data['imagen'] = $imagen->storeAs('productos', $nombreImagen, 'public');
+                }
             }
 
             $producto->update($data);
@@ -173,22 +177,22 @@ class ProductoController extends Controller
     /**
      * Cambiar estado de producto
      */
-    public function toggleEstado($id): JsonResponse
+    public function toggleEstado(string|int $id): JsonResponse
     {
         try {
             $producto = Producto::find($id);
 
-            if (! $producto) {
+            if (!$producto) {
                 return response()->json(['success' => false, 'message' => 'Producto no encontrado'], 404);
             }
 
             DB::beginTransaction();
-            $nuevoEstado = ! $producto->estado;
+            $nuevoEstado = !$producto->estado;
             $producto->update(['estado' => $nuevoEstado]);
             DB::commit();
 
             $mensaje = $nuevoEstado ? 'Producto activado exitosamente' : 'Producto desactivado exitosamente';
-            AuditLogger::actualizacion("Cambio estado producto: {$producto->codigo} a ".($nuevoEstado ? 'Activo' : 'Inactivo'));
+            AuditLogger::actualizacion("Cambio estado producto: {$producto->codigo} a " . ($nuevoEstado ? 'Activo' : 'Inactivo'));
 
             return response()->json([
                 'success' => true,
@@ -220,12 +224,12 @@ class ProductoController extends Controller
     /**
      * Eliminar producto (desactivar)
      */
-    public function destroy($id): JsonResponse
+    public function destroy(string|int $id): JsonResponse
     {
         try {
             $producto = Producto::find($id);
 
-            if (! $producto) {
+            if (!$producto) {
                 return response()->json(['success' => false, 'message' => 'Producto no encontrado'], 404);
             }
 

@@ -11,9 +11,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Representa un ítem (producto) dentro de una venta.
  * Es el modelo detalle del módulo de ventas (relación maestro-detalle).
+ *
+ * @property int $id
+ * @property int $venta_id
+ * @property int $producto_id
+ * @property int $cantidad
+ * @property float $precio_unitario
+ * @property float $porcentaje_descuento
+ * @property float $descuento
+ * @property float $subtotal
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read Venta $venta
+ * @property-read Producto $producto
+ * @property-read float $precio_base
+ * @method static \Database\Factories\DetalleVentaFactory factory(...$parameters)
  */
 class DetalleVenta extends Model
 {
+    /** @use HasFactory<\Database\Factories\DetalleVentaFactory> */
     use HasFactory;
 
     protected $table = 'detalle_ventas';

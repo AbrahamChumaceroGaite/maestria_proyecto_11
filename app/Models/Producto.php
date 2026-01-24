@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property int $id
@@ -11,8 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $nombre
  * @property string|null $descripcion
  * @property int $categoria_id
- * @property float|string $precio_compra
- * @property float|string $precio_venta
+ * @property float $precio_compra
+ * @property float $precio_venta
  * @property int $stock
  * @property int $stock_minimo
  * @property string $unidad_medida
@@ -20,14 +22,13 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $estado
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read mixed $margen_utilidad
+ * @property-read float $margen_utilidad
  * @property-read bool $tiene_stock_bajo
- * @property-read \App\Models\Categoria $categoria
- *
- * @method static \Illuminate\Database\Eloquent\Builder|Producto query()
- * @method static \Illuminate\Database\Eloquent\Builder|Producto activos()
- * @method static \Illuminate\Database\Eloquent\Builder|Producto inactivos()
- * @method static \Illuminate\Database\Eloquent\Builder|Producto stockBajo()
+ * @property-read Categoria $categoria
+ * @method static Builder|Producto active()
+ * @method static Builder|Producto search(string $term)
+ * @method static \Database\Factories\ProductoFactory factory(...$parameters)
+ * @method static Builder|Producto stockBajo()
  */
 class Producto extends Model
 {
@@ -63,25 +64,25 @@ class Producto extends Model
     protected $appends = ['margen_utilidad', 'tiene_stock_bajo'];
 
     // Relación con categoría
-    public function categoria(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);
     }
 
     // Scope para productos activos
-    public function scopeActivos($query): \Illuminate\Database\Eloquent\Builder
+    public function scopeActivos(Builder $query): Builder
     {
         return $query->where('estado', true);
     }
 
     // Scope para productos inactivos
-    public function scopeInactivos($query): \Illuminate\Database\Eloquent\Builder
+    public function scopeInactivos(Builder $query): Builder
     {
         return $query->where('estado', false);
     }
 
     // Scope para productos con stock bajo
-    public function scopeStockBajo($query): \Illuminate\Database\Eloquent\Builder
+    public function scopeStockBajo(Builder $query): Builder
     {
         return $query->whereColumn('stock', '<=', 'stock_minimo');
     }
@@ -89,15 +90,11 @@ class Producto extends Model
     // Accessor para margen de utilidad
     public function getMargenUtilidadAttribute(): float
     {
-        // cast to float because decimal cast returns string in some versions or to ensure math valid
-        $precioCompra = (float) $this->precio_compra;
-        $precioVenta = (float) $this->precio_venta;
-
-        if ($precioCompra > 0) {
-            return round((($precioVenta - $precioCompra) / $precioCompra) * 100, 2);
+        if ($this->precio_compra > 0) {
+            return round((($this->precio_venta - $this->precio_compra) / $this->precio_compra) * 100, 2);
         }
 
-        return 0;
+        return 0.0;
     }
 
     // Accessor para verificar stock bajo
@@ -110,6 +107,7 @@ class Producto extends Model
     public static function generarCodigo(): string
     {
         $ultimo = self::orderBy('id', 'desc')->first();
+        /** @var Producto|null $ultimo */
         $numero = $ultimo ? (int) substr($ultimo->codigo, 4) + 1 : 1;
 
         return 'PROD' . str_pad((string) $numero, 6, '0', STR_PAD_LEFT);
