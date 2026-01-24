@@ -86,12 +86,12 @@ jobs:
 
       - name: Run Tests
         env:
-          DB_CONNECTION: ${{ secrets.DB_CONNECTION }}
-          DB_HOST: ${{ secrets.HOST }}
-          DB_PORT: ${{ secrets.DB_PORT }}
-          DB_DATABASE: ${{ secrets.DB_DATABASE }}
-          DB_USERNAME: ${{ secrets.DB_USERNAME }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_CONNECTION: ${{ tests.DB_CONNECTION }}
+          DB_HOST: ${{ tests.HOST }}
+          DB_PORT: ${{ tests.DB_PORT }}
+          DB_DATABASE: ${{ tests.DB_DATABASE }}
+          DB_USERNAME: ${{ tests.DB_USERNAME }}
+          DB_PASSWORD: ${{ tests.DB_PASSWORD }}
         run: php artisan test --coverage --min=70
 
   frontend-lint:
