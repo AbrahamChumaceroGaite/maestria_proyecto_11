@@ -32,7 +32,7 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // Verificar si el usuario está activo
-            if (! $user->estado) {
+            if (!$user->estado) {
                 Auth::logout();
 
                 return response()->json([
@@ -102,7 +102,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $roles = $user->roles->pluck('nombre');
-        $permisos = $user->roles->flatMap(function ($rol) {
+        $permisos = $user->roles->flatMap(function (\App\Models\Rol $rol) {
             return $rol->permisos;
         })->pluck('slug')->unique();
 

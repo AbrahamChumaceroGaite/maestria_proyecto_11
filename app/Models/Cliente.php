@@ -91,7 +91,7 @@ class Cliente extends Model
         'descuento_general' => 'decimal:2',    // Porcentaje con 2 decimales
         'total_compras' => 'decimal:2',        // Monto total con 2 decimales
         'fecha_registro' => 'date',            // Convierte a Carbon date
-        'ultima_compra' => 'date',             // Convierte a Carbon date
+        'ultima_compra' => 'datetime',             // Convierte a Carbon datetime
         'estado' => 'boolean',                 // Convierte a booleano
         'created_at' => 'datetime',            // Convierte a Carbon datetime
         'updated_at' => 'datetime',             // Convierte a Carbon datetime
@@ -282,7 +282,7 @@ class Cliente extends Model
             $numero = $ultimo ? (int) substr($ultimo->codigo, strlen(self::CODIGO_PREFIJO)) + 1 : 1;
 
             // Formatear código con padding de ceros
-            return self::CODIGO_PREFIJO.str_pad($numero, 6, '0', STR_PAD_LEFT);
+            return self::CODIGO_PREFIJO . str_pad($numero, 6, '0', STR_PAD_LEFT);
         });
     }
 
