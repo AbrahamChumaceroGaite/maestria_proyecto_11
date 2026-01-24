@@ -17,13 +17,10 @@ class ProductoTest extends TestCase
     {
         parent::setUp();
 
-        // Crear usuario autenticado
         $user = User::factory()->create();
         Sanctum::actingAs($user);
     }
 
-    // Test que se pueden listar productos de mierda
-     
     public function test_can_list_productos(): void
     {
         Categoria::factory()->create(['id' => 1]);
@@ -39,8 +36,6 @@ class ProductoTest extends TestCase
         ]);
     }
 
-    // Test que se puede crear un producto
-     
     public function test_can_create_producto(): void
     {
         $categoria = Categoria::factory()->create();
@@ -67,8 +62,6 @@ class ProductoTest extends TestCase
         ]);
     }
 
-    // Test que se puede ver un producto específico
-     
     public function test_can_show_producto(): void
     {
         Categoria::factory()->create(['id' => 1]);
@@ -85,8 +78,6 @@ class ProductoTest extends TestCase
         ]);
     }
 
-    // Test que se puede actualizar un producto
-     
     public function test_can_update_producto(): void
     {
         Categoria::factory()->create(['id' => 1]);
@@ -109,22 +100,18 @@ class ProductoTest extends TestCase
         ]);
     }
 
-    // Test que se puede generar un código automático
-     
     public function test_can_generate_codigo(): void
     {
         $response = $this->getJson('/api/v1/productos/generar-codigo');
 
         $response->assertStatus(200);
         $response->assertJsonStructure([
-        'data' => [
-            'codigo'
-        ]]);
+            'data' => [
+                'codigo',
+            ]]);
         $this->assertStringStartsWith('PROD', $response->json('data.codigo'));
     }
 
-    // Test validación de campos requeridos
-     
     public function test_validation_fails_for_required_fields(): void
     {
         $response = $this->postJson('/api/v1/productos', []);

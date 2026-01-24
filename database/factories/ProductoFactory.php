@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Producto;
 use App\Models\Categoria;
+use App\Models\Producto;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,20 +20,20 @@ class ProductoFactory extends Factory
     {
         // Generamos un precio base para que la lógica de negocio tenga sentido
         $precioCompra = fake()->randomFloat(2, 5, 100);
-        
+
         return [
             // Usamos tu método estático para que el código sea realista
-            'codigo' => Producto::generarCodigo(), 
+            'codigo' => Producto::generarCodigo(),
             'nombre' => fake()->unique()->words(3, true),
             'descripcion' => fake()->sentence(),
-            
+
             // Crea una categoría automáticamente si no se asigna una
             'categoria_id' => Categoria::factory(),
-            
+
             'precio_compra' => $precioCompra,
             // Aseguramos que el precio de venta sea mayor al de compra
             'precio_venta' => $precioCompra + fake()->randomFloat(2, 5, 50),
-            
+
             'stock' => fake()->numberBetween(0, 200),
             'stock_minimo' => 10,
             'unidad_medida' => fake()->randomElement(['UND', 'KG', 'LT', 'MTS']),

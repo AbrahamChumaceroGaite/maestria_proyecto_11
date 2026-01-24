@@ -2,13 +2,12 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HealthCheckTest extends TestCase
 {
     // Test que el endpoint de health check responde correctamente
-     
+
     public function test_health_check_endpoint_returns_ok_status(): void
     {
         $response = $this->get('/api/health');
@@ -26,7 +25,7 @@ class HealthCheckTest extends TestCase
     }
 
     // Test que el health check valida la conexión a la base de datos
-     
+
     public function test_health_check_validates_database_connection(): void
     {
         $response = $this->get('/api/health');

@@ -358,7 +358,7 @@ const inicializarDataTable = () => {
                     }
                     return [];
                 },
-                error: function(xhr, error, thrown) {
+                error: function(xhr, error) {
                     console.error('Error al cargar datos:', error);
                     Swal.fire({
                         icon: 'error',

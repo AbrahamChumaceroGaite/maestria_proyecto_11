@@ -300,7 +300,7 @@ class Cliente extends Model
      * - Tenga días de crédito configurados
      * - El cliente esté activo
      *
-     * @param  float  $monto  Monto de la compra a verificar
+     * @param float $monto Monto de la compra a verificar
      */
     public function puedeComprarACredito(float $monto): bool
     {
@@ -315,7 +315,8 @@ class Cliente extends Model
      * Incrementa el crédito usado cuando se realiza una venta a crédito.
      * Valida que no exceda el límite de crédito antes de aplicar.
      *
-     * @param  float  $monto  Monto a descontar del crédito disponible
+     * @param float $monto Monto a descontar del crédito disponible
+     *
      * @return bool True si se aplicó correctamente, false si excede límite
      *
      * @throws \Exception Si el monto excede el crédito disponible
@@ -341,7 +342,8 @@ class Cliente extends Model
      * Decrementa el crédito usado cuando se abona o cancela una deuda.
      * Se asegura que el crédito usado nunca sea negativo.
      *
-     * @param  float  $monto  Monto a devolver al crédito disponible
+     * @param float $monto Monto a devolver al crédito disponible
+     *
      * @return bool True si se aplicó correctamente
      */
     public function liberarCredito(float $monto): bool
@@ -357,7 +359,7 @@ class Cliente extends Model
      *
      * Debe llamarse cada vez que se confirma una venta
      *
-     * @param  \Carbon\Carbon|string|null  $fecha  Fecha de la compra (default: hoy)
+     * @param \Carbon\Carbon|string|null $fecha Fecha de la compra (default: hoy)
      */
     public function actualizarUltimaCompra($fecha = null): bool
     {
@@ -371,7 +373,7 @@ class Cliente extends Model
      *
      * Se ejecuta al confirmar una venta
      *
-     * @param  float  $monto  Monto de la venta a sumar
+     * @param float $monto Monto de la venta a sumar
      */
     public function incrementarTotalCompras(float $monto): bool
     {

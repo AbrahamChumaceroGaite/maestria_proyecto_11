@@ -156,7 +156,7 @@ const inicializarDataTable = () => {
                     }
                     return [];
                 },
-                error: function(xhr, error, thrown) {
+                error: function() {
                     console.error('Error al cargar datos:', error);
                     Swal.fire({
                         icon: 'error',
@@ -173,7 +173,7 @@ const inicializarDataTable = () => {
                 },
                 { 
                     data: 'nombre',
-                    render: function(data, type, row) {
+                    render: function(data) {
                         return `<strong>${data}</strong>`;
                     }
                 },
@@ -284,7 +284,7 @@ const editarCategoria = async (id) => {
     } catch (error) {
         Swal.fire({
             icon: 'error',
-            title: 'Error',
+            title:'error',
             text: 'No se pudo cargar la categoría'
         });
     }

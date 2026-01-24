@@ -35,22 +35,22 @@ describe("Login Component", () => {
     });
 
     it("has email and password data properties", () => {
-        expect(wrapper.vm.email).toBeDefined();
-        expect(wrapper.vm.password).toBeDefined();
+        expect(wrapper.vm.credentials.email).toBeDefined();
+        expect(wrapper.vm.credentials.password).toBeDefined();
     });
 
     it("updates email when input changes", async () => {
         const emailInput = wrapper.find('input[type="email"]');
         await emailInput.setValue("test@example.com");
 
-        expect(wrapper.vm.email).toBe("test@example.com");
+        expect(wrapper.vm.credentials.email).toBe("test@example.com");
     });
 
     it("updates password when input changes", async () => {
         const passwordInput = wrapper.find('input[type="password"]');
         await passwordInput.setValue("password123");
 
-        expect(wrapper.vm.password).toBe("password123");
+        expect(wrapper.vm.credentials.password).toBe("password123");
     });
 
     it("has a login method", () => {

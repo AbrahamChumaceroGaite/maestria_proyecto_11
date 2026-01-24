@@ -395,7 +395,7 @@ class Proveedor extends Model
      * - Tenga días de crédito configurados
      * - El proveedor esté activo
      *
-     * @param  float  $monto  Monto de la compra a verificar
+     * @param float $monto Monto de la compra a verificar
      */
     public function puedeComprarACredito(float $monto): bool
     {
@@ -410,7 +410,8 @@ class Proveedor extends Model
      * Incrementa el crédito usado cuando realizamos una compra a crédito.
      * Valida que no exceda el límite que el proveedor nos otorga.
      *
-     * @param  float  $monto  Monto a descontar del crédito disponible
+     * @param float $monto Monto a descontar del crédito disponible
+     *
      * @return bool True si se aplicó correctamente
      *
      * @throws \Exception Si el monto excede el crédito disponible
@@ -437,7 +438,8 @@ class Proveedor extends Model
      * Decrementa el crédito usado cuando pagamos una deuda al proveedor.
      * Se asegura que el crédito usado nunca sea negativo.
      *
-     * @param  float  $monto  Monto a devolver al crédito disponible
+     * @param float $monto Monto a devolver al crédito disponible
+     *
      * @return bool True si se aplicó correctamente
      */
     public function liberarCredito(float $monto): bool
@@ -459,7 +461,7 @@ class Proveedor extends Model
      *
      * Debe llamarse cada vez que se confirma una orden de compra
      *
-     * @param  \Carbon\Carbon|string|null  $fecha  Fecha de la compra (default: hoy)
+     * @param \Carbon\Carbon|string|null $fecha Fecha de la compra (default: hoy)
      */
     public function actualizarUltimaCompra($fecha = null): bool
     {
@@ -473,7 +475,7 @@ class Proveedor extends Model
      *
      * Se ejecuta al confirmar una orden de compra
      *
-     * @param  float  $monto  Monto de la compra a sumar
+     * @param float $monto Monto de la compra a sumar
      */
     public function incrementarTotalCompras(float $monto): bool
     {
@@ -491,7 +493,7 @@ class Proveedor extends Model
      * - Calidad de productos/servicios
      * - Servicio postventa
      *
-     * @param  int  $calificacion  Nueva calificación (1-5)
+     * @param int $calificacion Nueva calificación (1-5)
      *
      * @throws \InvalidArgumentException Si la calificación no está en rango 1-5
      */
@@ -546,7 +548,7 @@ class Proveedor extends Model
      *
      * Considera inactivo si no hay compras en los últimos X días
      *
-     * @param  int  $dias  Días de inactividad a considerar (default: 90)
+     * @param int $dias Días de inactividad a considerar (default: 90)
      */
     public function estaInactivo(int $dias = 90): bool
     {

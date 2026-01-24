@@ -17,6 +17,8 @@
                             <i class="fas fa-envelope text-muted"></i>
                         </span>
                         <input 
+                            id=email
+                            name=email
                             type="email" 
                             class="form-control border-start-0 ps-0" 
                             v-model="credentials.email" 
@@ -32,6 +34,8 @@
                             <i class="fas fa-lock text-muted"></i>
                         </span>
                         <input 
+                            id=password
+                            name=password
                             type="password" 
                             class="form-control border-start-0 ps-0" 
                             v-model="credentials.password" 
@@ -112,6 +116,7 @@ const login = async () => {
         loading.value = false;
     }
 };
+
 </script>
 
 <style scoped>

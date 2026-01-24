@@ -366,7 +366,7 @@ class ProveedorController extends Controller
      *   "message": "Proveedor no encontrado"
      * }
      *
-     * @param  int  $id  ID del proveedor
+     * @param int $id ID del proveedor
      */
     public function show(int $id): JsonResponse
     {
@@ -422,7 +422,7 @@ class ProveedorController extends Controller
      *   "data": { proveedor actualizado }
      * }
      *
-     * @param  int  $id  ID del proveedor a actualizar
+     * @param int $id ID del proveedor a actualizar
      */
     public function update(Request $request, int $id): JsonResponse
     {
@@ -572,7 +572,7 @@ class ProveedorController extends Controller
      *   "data": { proveedor actualizado }
      * }
      *
-     * @param  int  $id  ID del proveedor
+     * @param int $id ID del proveedor
      */
     public function toggleEstado(int $id): JsonResponse
     {
@@ -704,7 +704,7 @@ class ProveedorController extends Controller
      *   "message": "Proveedor desactivado exitosamente"
      * }
      *
-     * @param  int  $id  ID del proveedor a eliminar
+     * @param int $id ID del proveedor a eliminar
      */
     public function destroy(int $id): JsonResponse
     {

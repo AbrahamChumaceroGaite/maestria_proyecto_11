@@ -9,7 +9,7 @@ use Tests\TestCase;
 class AuditLoggerTest extends TestCase
 {
     // Test que el método log registra correctamente
-     
+
     public function test_log_method_writes_to_log(): void
     {
         Log::shouldReceive('channel')
@@ -27,7 +27,7 @@ class AuditLoggerTest extends TestCase
     }
 
     // Test que el método consulta funciona
-     
+
     public function test_consulta_method_logs_correctly(): void
     {
         Log::shouldReceive('channel')->andReturnSelf();
@@ -39,7 +39,7 @@ class AuditLoggerTest extends TestCase
     }
 
     // Test que el método insercion funciona
-     
+
     public function test_insercion_method_logs_correctly(): void
     {
         Log::shouldReceive('channel')->andReturnSelf();
@@ -51,7 +51,7 @@ class AuditLoggerTest extends TestCase
     }
 
     // Test que el método error funciona
-     
+
     public function test_error_method_logs_correctly(): void
     {
         Log::shouldReceive('channel')->andReturnSelf();

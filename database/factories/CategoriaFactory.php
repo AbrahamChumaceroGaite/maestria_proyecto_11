@@ -18,7 +18,7 @@ class CategoriaFactory extends Factory
     {
         return [
             // Genera un nombre de producto/categoría aleatorio
-            'nombre' => fake()->unique()->words(2, true), 
+            'nombre' => fake()->unique()->words(2, true),
             'descripcion' => fake()->sentence(10),
             'estado' => fake()->boolean(90), // 90% de probabilidad de ser true
         ];

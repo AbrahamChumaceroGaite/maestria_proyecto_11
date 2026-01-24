@@ -276,7 +276,7 @@ class ClienteController extends Controller
      *   "message": "Cliente no encontrado"
      * }
      *
-     * @param  int  $id  ID del cliente
+     * @param int $id ID del cliente
      */
     public function show(int $id): JsonResponse
     {
@@ -321,7 +321,7 @@ class ClienteController extends Controller
      *   "data": { cliente actualizado }
      * }
      *
-     * @param  int  $id  ID del cliente a actualizar
+     * @param int $id ID del cliente a actualizar
      */
     public function update(Request $request, int $id): JsonResponse
     {
@@ -445,7 +445,7 @@ class ClienteController extends Controller
      *   "data": { cliente actualizado }
      * }
      *
-     * @param  int  $id  ID del cliente
+     * @param int $id ID del cliente
      */
     public function toggleEstado(int $id): JsonResponse
     {
@@ -549,7 +549,7 @@ class ClienteController extends Controller
      *   "message": "Cliente desactivado exitosamente"
      * }
      *
-     * @param  int  $id  ID del cliente a eliminar
+     * @param int $id ID del cliente a eliminar
      */
     public function destroy(int $id): JsonResponse
     {

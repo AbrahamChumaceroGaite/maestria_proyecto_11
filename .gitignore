@@ -1,5 +1,4 @@
 *.log
-*.md
 .DS_Store
 .env
 .md
