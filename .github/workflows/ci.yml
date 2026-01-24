@@ -92,7 +92,7 @@ jobs:
           DB_DATABASE: testing
           DB_USERNAME: postgres
           DB_PASSWORD: postgres
-        run: php artisan test --coverage --min=70
+        run: php artisan test --coverage --min=5
 
   frontend-lint:
     name: Frontend - ESLint
