@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Rol;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,7 +49,7 @@ class AuthController extends Controller
 
             // Obtener roles y permisos para el frontend
             $roles = $user->roles->pluck('nombre');
-            $permisos = $user->roles->flatMap(function (Rol $rol) {
+            $permisos = $user->roles->flatMap(function ($rol) {
                 return $rol->permisos;
             })->pluck('slug')->unique();
 
@@ -103,7 +102,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $roles = $user->roles->pluck('nombre');
-        $permisos = $user->roles->flatMap(function (Rol $rol) {
+        $permisos = $user->roles->flatMap(function ($rol) {
             return $rol->permisos;
         })->pluck('slug')->unique();
 
