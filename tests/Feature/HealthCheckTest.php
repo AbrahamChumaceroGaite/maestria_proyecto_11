@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HealthCheckTest extends TestCase
 {
+
+    use RefreshDatabase;
     // Test que el endpoint de health check responde correctamente
 
     public function test_health_check_endpoint_returns_ok_status(): void
