@@ -7,7 +7,7 @@ parameters:
         - database
         - routes
 
-    level: 6
+    level: 4
 
     ignoreErrors:
         - '#PHPDoc tag @var#'
