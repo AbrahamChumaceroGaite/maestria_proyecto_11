@@ -280,11 +280,13 @@ class ReporteService
 
         $clientes = $query->orderBy('created_at', 'desc')->get();
 
-        // Agregar estadísticas de compras por cliente
+        // Add statistics per client
         foreach ($clientes as $cliente) {
+            /** @var Cliente $cliente */
             $cliente->total_compras = Venta::where('cliente_id', $cliente->id)
                 ->where('estado', 'Completada')
                 ->sum('total');
+            /** @phpstan-ignore-next-line Dynamic property */
             $cliente->cantidad_compras = Venta::where('cliente_id', $cliente->id)
                 ->where('estado', 'Completada')
                 ->count();
@@ -321,11 +323,13 @@ class ReporteService
 
         $proveedores = $query->orderBy('created_at', 'desc')->get();
 
-        // Agregar estadísticas de compras por proveedor
+        // Add statistics per supplier
         foreach ($proveedores as $proveedor) {
+            /** @var Proveedor $proveedor */
             $proveedor->total_compras = Compra::where('proveedor_id', $proveedor->id)
                 ->where('estado', 'Completada')
                 ->sum('total');
+            /** @phpstan-ignore-next-line Dynamic property */
             $proveedor->cantidad_compras = Compra::where('proveedor_id', $proveedor->id)
                 ->where('estado', 'Completada')
                 ->count();

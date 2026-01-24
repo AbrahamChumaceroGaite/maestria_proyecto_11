@@ -84,17 +84,19 @@ class DetalleVenta extends Model
             $detalle->subtotal = round($precioBase - $detalle->descuento, 2);
         });
 
-        // Después de guardar, recalcular totales de la venta
+        // After saving, recalculate venta totals
         static::saved(function (DetalleVenta $detalle) {
-            if ($detalle->venta) {
-                $detalle->venta->calcularTotales();
+            $venta = $detalle->venta;
+            if ($venta instanceof Venta) {
+                $venta->calcularTotales();
             }
         });
 
-        // Después de eliminar, recalcular totales de la venta
+        // After deleting, recalculate venta totals
         static::deleted(function (DetalleVenta $detalle) {
-            if ($detalle->venta) {
-                $detalle->venta->calcularTotales();
+            $venta = $detalle->venta;
+            if ($venta instanceof Venta) {
+                $venta->calcularTotales();
             }
         });
     }

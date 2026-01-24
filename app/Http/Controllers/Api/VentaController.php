@@ -334,15 +334,20 @@ class VentaController extends Controller
             ->activos()
             ->orderBy('nombre')
             ->get()
-            ->map(fn ($p) => [
-                'id' => $p->id,
-                'codigo' => $p->codigo,
-                'nombre' => $p->nombre,
-                'categoria' => $p->categoria?->nombre,
-                'precio_venta' => $p->precio_venta,
-                'stock' => $p->stock,
-                'unidad_medida' => $p->unidad_medida,
-            ]);
+            ->map(function (Producto $p) {
+                /** @var \App\Models\Categoria|null $categoria */
+                $categoria = $p->categoria;
+
+                return [
+                    'id' => $p->id,
+                    'codigo' => $p->codigo,
+                    'nombre' => $p->nombre,
+                    'categoria' => $categoria?->nombre,
+                    'precio_venta' => $p->precio_venta,
+                    'stock' => $p->stock,
+                    'unidad_medida' => $p->unidad_medida,
+                ];
+            });
 
         return response()->json(['success' => true, 'data' => $productos], 200);
     }

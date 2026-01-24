@@ -10,17 +10,7 @@ parameters:
     level: 4
 
     ignoreErrors:
-        # Dynamic properties set at runtime in ReporteService
-        - '#Access to an undefined property App\\Models\\Cliente::\$cantidad_compras#'
-        - '#Access to an undefined property App\\Models\\Proveedor::\$cantidad_compras#'
-        
-        # Eloquent dynamic property access in controllers
-        - '#Access to an undefined property Illuminate\\Database\\Eloquent\\Model::\$nombre#'
-        
-        # DetalleVenta calling parent method
-        - '#Call to an undefined method Illuminate\\Database\\Eloquent\\Model::calcularTotales\(\)#'
-        
-        # Always true conditions in DetalleCompra (intentional validation)
+        # Intentional validation in DetalleCompra - defensive programming
         - '#If condition is always true#'
 
     excludePaths:
